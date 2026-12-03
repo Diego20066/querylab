@@ -147,9 +147,20 @@ La página usa IBM Plex Serif, IBM Plex Mono y Work Sans, incluidas en `static/f
 se vea igual en cualquier computador y sin pedir nada a Internet. Las tres tienen licencia
 SIL Open Font License 1.1; el texto de la licencia está junto a los archivos.
 
-## Página en Cloudflare
+## Página en Cloudflare (versión en el navegador)
 
-La carpeta `pagina/` es una portada estática con el enlace a la app publicada en
-https://diego206.pythonanywhere.com. Cloudflare Pages no puede ejecutar Flask ni SQLite, por eso
-la app vive en PythonAnywhere y Cloudflare solo sirve esta portada. En Cloudflare Pages: conecta este
-repositorio, sin comando de compilación y con `pagina` como directorio de salida.
+La carpeta `pagina/` es QueryLab completo como sitio estático: la misma app de Flask corre dentro del
+navegador con [Pyodide](https://pyodide.org) (Python en WebAssembly), así que se ven las mismas
+páginas, tests, Componente 1 y 2, y notas. Cada persona tiene su propia base de datos guardada en su
+navegador: las cuentas y notas no se comparten entre equipos ni las ve el administrador. Los videos
+no se publican.
+
+Después de cambiar el contenido o el código, vuelve a armarla y súbela:
+
+```
+python construir_pagina.py
+git add -A && git commit -m "Actualizar página" && git push
+```
+
+En Cloudflare Pages: conecta este repositorio, sin comando de compilación y con `pagina` como
+directorio de salida. Cada push a `main` se publica solo. El código del navegador está en `navegador/`.

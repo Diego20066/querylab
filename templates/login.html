@@ -21,6 +21,7 @@
       </form>
     </div>
   </section>
+  {% if modo_navegador %}<p class="pie-acceso">QueryLab funciona dentro de tu navegador: tu cuenta y tus notas se guardan solo en este navegador y en este dispositivo.</p>{% endif %}
   <p class="pie-acceso">¿Eres alumno y es tu primera vez? <a href="{{ url_for('registro') }}">Crea tu cuenta</a></p>
 </div>
 {% endblock %}

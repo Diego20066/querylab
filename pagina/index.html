@@ -1,57 +1,37 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-version="de902695a8ec">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QueryLab · Administración de Base de Datos</title>
-  <meta name="description" content="Plataforma de estudio de SQL Server y Transact-SQL: contenido por unidades, simuladores de examen y ejercicios prácticos con calificación inmediata.">
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <meta name="description" content="Plataforma de estudio de SQL Server y Transact-SQL: contenido por unidades, simuladores y ejercicios prácticos con calificación inmediata.">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <style>
-    :root {
-      --papel: #eceff4; --caja: #ffffff; --tinta: #131a2a; --tinta-2: #44516e;
-      --linea: #d8dde7; --indigo: #1a2a4f; --indigo-2: #2f4a85; --oro-fuerte: #d99b1c;
-      --serif: Cambria, Georgia, "Times New Roman", serif;
-      --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-           background: var(--papel); color: var(--tinta); font: 16px/1.6 var(--sans); }
-    main { width: 100%; max-width: 640px; background: var(--caja); border: 1px solid var(--linea);
-           border-radius: 14px; padding: 40px 36px; box-shadow: 0 8px 30px rgba(19, 26, 42, .08); }
-    .marca { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-    .marca img { width: 52px; height: 52px; }
-    h1 { font: 700 2rem/1.2 var(--serif); margin: 0; color: var(--indigo); }
-    .sub { margin: 2px 0 0; color: var(--tinta-2); font-size: .95rem; }
-    p { color: var(--tinta-2); }
-    ul { padding-left: 1.2em; color: var(--tinta-2); }
-    li { margin: 4px 0; }
-    .boton { display: inline-block; margin-top: 12px; padding: 14px 26px; border-radius: 10px;
-             background: var(--indigo-2); color: #fff; font-weight: 700; text-decoration: none; }
-    .boton:hover, .boton:focus-visible { background: var(--indigo); }
-    .boton:focus-visible { outline: 3px solid var(--oro-fuerte); outline-offset: 3px; }
-    .enlace { margin-top: 14px; font-size: .9rem; word-break: break-all; }
-    .enlace a { color: var(--indigo-2); }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+           background: #eceff4; color: #131a2a; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    #carga { max-width: 520px; text-align: center; }
+    #carga img { width: 64px; height: 64px; }
+    #carga h1 { font: 700 1.8rem/1.2 Cambria, Georgia, serif; color: #1a2a4f; margin: 12px 0 4px; }
+    #carga p { color: #44516e; margin: 6px 0; }
+    #carga pre { text-align: left; white-space: pre-wrap; font-size: .8rem; background: #fff; padding: 10px; border-radius: 8px; }
+    .barra { height: 6px; margin: 18px auto 10px; max-width: 280px; border-radius: 3px; background: #d8dde7; overflow: hidden; }
+    .barra span { display: block; height: 100%; width: 40%; border-radius: 3px; background: #2f4a85; animation: ir 1.2s ease-in-out infinite; }
+    @keyframes ir { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { .barra span { animation: none; width: 100%; } }
+    .nota { font-size: .85rem; }
   </style>
+  <script type="module" src="/querylab.js?v=de902695a8ec"></script>
 </head>
 <body>
-  <main>
-    <div class="marca">
-      <img src="logo.svg" alt="" width="52" height="52">
-      <div>
-        <h1>QueryLab</h1>
-        <p class="sub">Administración de Base de Datos · SQL Server y Transact-SQL</p>
-      </div>
-    </div>
-
-    <p>Plataforma de estudio de la materia. Entra con tu cuenta o crea una nueva desde la pantalla de acceso.</p>
-    <ul>
-      <li>Contenido por unidades con código T-SQL y actividades por tema.</li>
-      <li>Simulador por unidad y simulador del examen.</li>
-      <li>Simulador de ejercicios: tests prácticos, Componente 1 y Componente 2, calificados al momento.</li>
-    </ul>
-
-    <a class="boton" href="https://diego206.pythonanywhere.com">Entrar a QueryLab</a>
-    <p class="enlace">Dirección: <a href="https://diego206.pythonanywhere.com">https://diego206.pythonanywhere.com</a></p>
+  <main id="carga" role="status" aria-live="polite">
+    <img src="/static/logo.svg" alt="">
+    <h1>QueryLab</h1>
+    <p>Administración de Base de Datos · SQL Server y Transact-SQL</p>
+    <div class="barra" aria-hidden="true"><span></span></div>
+    <p id="carga-texto">Cargando…</p>
+    <p class="nota">La primera vez tarda unos segundos: QueryLab funciona completo dentro de tu navegador.</p>
+    <noscript><p>Activa JavaScript para usar QueryLab.</p></noscript>
   </main>
 </body>
 </html>

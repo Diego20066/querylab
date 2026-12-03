@@ -390,6 +390,7 @@ def contexto():
         "numero_de_unidad": {u["id"]: u["numero"] for u, _ in arbol},
         "es_staff": bool(usuario) and usuario["rol"] in STAFF,
         "es_admin": bool(usuario) and usuario["rol"] == "admin",
+        "modo_navegador": os.environ.get("AULA_NAVEGADOR") == "1",
     }
 
 
