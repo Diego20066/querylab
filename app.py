@@ -589,10 +589,30 @@ def _titulo_video(semanas: list[int], nombre: str) -> str:
     return "Clase de las semanas " + ", ".join(map(str, semanas[:-1])) + f" y {semanas[-1]}"
 
 
-def listar_videos() -> list[dict]:
-    """Videos de la carpeta, ordenados por semana, con los temas que explican."""
+def _archivos_video() -> list[tuple[str, float]]:
+    """(nombre del archivo, tamaño en MB) de cada video.
+
+    En la versión del navegador no hay carpeta de videos: la lista viene en un JSON
+    (AULA_VIDEOS_LISTA) y los videos se reproducen por streaming HLS desde AULA_VIDEOS_HLS.
+    """
+    lista = os.environ.get("AULA_VIDEOS_LISTA")
+    if lista:
+        try:
+            return [(v["archivo"], float(v["mb"])) for v in json.loads(Path(lista).read_text(encoding="utf-8"))]
+        except (OSError, ValueError, KeyError):
+            return []
     if not VIDEOS_DIR.is_dir():
         return []
+    return [(a.name, a.stat().st_size / (1024 * 1024)) for a in VIDEOS_DIR.iterdir()
+            if a.is_file() and a.suffix.lower() in EXTENSIONES_VIDEO]
+
+
+def listar_videos() -> list[dict]:
+    """Videos de la carpeta, ordenados por semana, con los temas que explican."""
+    archivos = _archivos_video()
+    if not archivos:
+        return []
+    hls = os.environ.get("AULA_VIDEOS_HLS", "")
     temas = q(
         "SELECT t.id, t.titulo, t.fuente, t.unidad_id, u.numero AS u_numero, u.titulo AS u_titulo "
         "FROM temas t JOIN unidades u ON u.id = t.unidad_id ORDER BY u.numero, t.orden, t.id"
@@ -601,20 +621,23 @@ def listar_videos() -> list[dict]:
     for t in temas:
         por_fuente.setdefault(t["fuente"].strip().upper(), []).append(t)
     videos = []
-    for archivo in VIDEOS_DIR.iterdir():
-        if not archivo.is_file() or archivo.suffix.lower() not in EXTENSIONES_VIDEO:
+    for nombre, mb in archivos:
+        archivo = Path(nombre)
+        if archivo.suffix.lower() not in EXTENSIONES_VIDEO:
             continue
         semanas = sorted({int(n) for n in re.findall(r"\d+", archivo.stem)})
         temas_video = [t for s in semanas for t in por_fuente.get(f"S{s}", [])]
+        slug = _slug(archivo.stem)
         videos.append({
-            "slug": _slug(archivo.stem),
+            "slug": slug,
             "archivo": archivo.name,
             "tipo": EXTENSIONES_VIDEO[archivo.suffix.lower()],
             "titulo": _titulo_video(semanas, archivo.stem),
             "semanas": semanas,
             "temas": temas_video,
             "unidad": temas_video[0] if temas_video else None,
-            "mb": archivo.stat().st_size / (1024 * 1024),
+            "mb": mb,
+            "hls": f"{hls}{slug}/index.m3u8" if hls else "",
         })
     videos.sort(key=lambda v: (v["semanas"][:1] or [999], v["titulo"]))
     return videos

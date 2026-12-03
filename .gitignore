@@ -11,3 +11,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Versión para Cloudflare con los videos en trozos HLS (se genera con construir_pagina.py --cloudflare)
+cloudflare/
+videos_hls/
+.wrangler/

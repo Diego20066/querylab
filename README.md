@@ -22,8 +22,12 @@ Abre http://127.0.0.1:5000
 
 ### Verla en línea
 
-Está publicada en **https://diego20066.github.io/querylab/** con GitHub Pages: la app corre completa
-dentro del navegador (ver «Página en GitHub Pages» al final).
+Está publicada en dos direcciones; las dos tienen la app completa y los videos de clase:
+
+- Cloudflare: **https://querylab-7gg.pages.dev/**
+- GitHub Pages: **https://diego20066.github.io/querylab/**
+
+La app corre completa dentro del navegador (ver «Página en GitHub Pages» al final).
 
 ### Cuentas
 
@@ -161,6 +165,16 @@ en uno o dos minutos:
 ```
 python construir_pagina.py
 git add -A && git commit -m "Actualizar página" && git push
+```
+
+**Videos.** Cloudflare Pages no acepta archivos de más de 25 MB, así que cada clase se parte en
+trozos HLS de 10 segundos (con ffmpeg, sin recomprimir) y se reproduce por streaming. Los trozos
+se publican en Cloudflare; la versión de GitHub Pages los toma de ahí. Para publicar o actualizar la
+versión de Cloudflare (hace falta `winget install Gyan.FFmpeg` y `npx wrangler login` una vez):
+
+```
+python construir_pagina.py --cloudflare
+npx wrangler pages deploy cloudflare --project-name querylab --branch main --commit-dirty=true
 ```
 
 GitHub Pages está configurado en *Settings › Pages* con la rama `main` y la carpeta `/docs`. El código

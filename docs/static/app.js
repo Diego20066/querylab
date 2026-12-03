@@ -412,3 +412,34 @@
 
   dibujar();
 })();
+
+/* ---------------------------------------------------------- videos por streaming (versión publicada)
+ * En la página publicada cada clase está partida en trozos HLS (index.m3u8). Safari los reproduce
+ * directo; Chrome, Edge y Firefox necesitan hls.js, que se carga solo cuando hay un video. */
+(function () {
+  'use strict';
+  var videos = document.querySelectorAll('video[data-hls]');
+  if (!videos.length) return;
+
+  function conectar(video) {
+    var url = video.getAttribute('data-hls');
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = url;
+      return;
+    }
+    if (!window.Hls || !window.Hls.isSupported()) {
+      video.insertAdjacentHTML('afterend', '<p class="ayuda">Tu navegador no puede reproducir este video.</p>');
+      return;
+    }
+    var hls = new window.Hls({ maxBufferLength: 30 });
+    hls.loadSource(url);
+    hls.attachMedia(video);
+  }
+
+  if (window.Hls) { videos.forEach(conectar); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js';
+  s.onload = function () { videos.forEach(conectar); };
+  s.onerror = function () { videos.forEach(function (v) { if (v.canPlayType('application/vnd.apple.mpegurl')) conectar(v); }); };
+  document.head.appendChild(s);
+})();

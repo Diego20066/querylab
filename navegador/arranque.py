@@ -56,7 +56,16 @@ _seguridad.generate_password_hash = _generar
 # ---------------------------------------------------------------- la app
 
 os.environ["AULA_NAVEGADOR"] = "1"
-os.environ.setdefault("AULA_VIDEOS", "/sin-videos")  # los videos no se publican
+os.environ.setdefault("AULA_VIDEOS", "/sin-videos")
+# Videos: si la página se armó con videos, videos.json trae la lista y la URL de sus trozos HLS.
+if os.path.exists("/app/videos.json"):
+    import json as _json
+    with open("/app/videos.json", encoding="utf-8") as _f:
+        _cfg = _json.load(_f)
+    with open("/app/videos_lista.json", "w", encoding="utf-8") as _f:
+        _json.dump(_cfg["videos"], _f)
+    os.environ["AULA_VIDEOS_LISTA"] = "/app/videos_lista.json"
+    os.environ["AULA_VIDEOS_HLS"] = _cfg["url"]
 sys.path.insert(0, "/app")
 os.chdir("/app")
 

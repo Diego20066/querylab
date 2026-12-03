@@ -11,10 +11,17 @@
   {% if v.unidad %}<p class="lead">Unidad {{ v.unidad.u_numero }} · {{ v.unidad.u_titulo }}</p>{% endif %}
 
   <div class="video-marco">
+    {% if v.hls %}
+    {# versión publicada: el video llega por streaming HLS (trozos de unos segundos); app.js lo conecta #}
+    <video controls preload="metadata" playsinline data-hls="{{ v.hls }}">
+      Tu navegador no puede reproducir este video.
+    </video>
+    {% else %}
     <video controls preload="metadata" playsinline>
       <source src="{{ url_for('video_archivo', slug=v.slug) }}" type="{{ v.tipo }}">
       Tu navegador no puede reproducir este video.
     </video>
+    {% endif %}
   </div>
 
   {% if v.temas %}
