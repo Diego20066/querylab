@@ -20,13 +20,10 @@ python app.py
 
 Abre http://127.0.0.1:5000
 
-### Publicarla para verla desde otras máquinas
+### Verla en línea
 
-Doble clic en **`Publicar QueryLab.bat`** (no hace falta VS Code). Inicia la página en el puerto
-5001, crea un enlace `https://….trycloudflare.com` con Cloudflare, lo copia al portapapeles y lo
-abre en el navegador. Funciona mientras esa ventana y la PC estén encendidas; cada vez que se
-abre sale un enlace nuevo. Para detenerlo, presiona Enter en la ventana. Necesita `cloudflared`
-(`winget install Cloudflare.cloudflared`).
+Está publicada en **https://diego20066.github.io/querylab/** con GitHub Pages: la app corre completa
+dentro del navegador (ver «Página en GitHub Pages» al final).
 
 ### Cuentas
 
@@ -111,6 +108,9 @@ contenido/        contenido inicial: unidad1-4.py (temas), banco1-4.py (pregunta
                   y examen.py (preguntas del examen)
 templates/        páginas (docente/ para el panel de administración)
 static/           style.css, app.js y fuentes
+navegador/        arranque y cargador para que la app corra en el navegador (Pyodide)
+construir_pagina.py  arma docs/, la versión publicada en GitHub Pages
+docs/             el sitio que publica GitHub Pages (se genera, no se edita a mano)
 instance/         base de datos y clave secreta (se crean solas; no las compartas)
 ```
 
@@ -147,20 +147,21 @@ La página usa IBM Plex Serif, IBM Plex Mono y Work Sans, incluidas en `static/f
 se vea igual en cualquier computador y sin pedir nada a Internet. Las tres tienen licencia
 SIL Open Font License 1.1; el texto de la licencia está junto a los archivos.
 
-## Página en Cloudflare (versión en el navegador)
+## Página en GitHub Pages (versión en el navegador)
 
-La carpeta `pagina/` es QueryLab completo como sitio estático: la misma app de Flask corre dentro del
-navegador con [Pyodide](https://pyodide.org) (Python en WebAssembly), así que se ven las mismas
-páginas, tests, Componente 1 y 2, y notas. Cada persona tiene su propia base de datos guardada en su
-navegador: las cuentas y notas no se comparten entre equipos ni las ve el administrador. Los videos
-no se publican.
+La carpeta `docs/` es QueryLab completo como sitio estático, publicado en
+https://diego20066.github.io/querylab/. La misma app de Flask corre dentro del navegador con
+[Pyodide](https://pyodide.org) (Python en WebAssembly): se ven las mismas páginas, colores, tests,
+Componente 1 y 2, y notas. Cada persona tiene su propia base de datos guardada en su navegador: las
+cuentas y las notas no se comparten entre equipos ni las ve el administrador. Los videos no se publican.
 
-Después de cambiar el contenido o el código, vuelve a armarla y súbela:
+Después de cambiar el contenido o el código, vuelve a armarla y súbela; GitHub Pages la publica sola
+en uno o dos minutos:
 
 ```
 python construir_pagina.py
 git add -A && git commit -m "Actualizar página" && git push
 ```
 
-En Cloudflare Pages: conecta este repositorio, sin comando de compilación y con `pagina` como
-directorio de salida. Cada push a `main` se publica solo. El código del navegador está en `navegador/`.
+GitHub Pages está configurado en *Settings › Pages* con la rama `main` y la carpeta `/docs`. El código
+que carga la app en el navegador está en `navegador/`.

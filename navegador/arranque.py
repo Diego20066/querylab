@@ -72,11 +72,16 @@ def poner_sesion(valor: str) -> None:
         _cliente.set_cookie("session", valor)
 
 
-def pedir(metodo: str, ruta: str, campos=None) -> dict:
-    """Una petición a la app. Devuelve el HTML (o el archivo) y la cookie de sesión."""
+def pedir(metodo: str, ruta: str, campos=None, base: str = "") -> dict:
+    """Una petición a la app. Devuelve el HTML (o el archivo) y la cookie de sesión.
+
+    `base` es la carpeta donde está publicada la página (p. ej. /querylab en GitHub Pages):
+    Flask la recibe como SCRIPT_NAME y la antepone a todos los enlaces que genera.
+    """
     datos = MultiDict([(str(k), str(v)) for k, v in campos]) if campos else None
-    r = _cliente.open(ruta, method=metodo, data=datos, follow_redirects=True)
-    url = r.request.path
+    r = _cliente.open(ruta, method=metodo, data=datos, follow_redirects=True,
+                      base_url="http://localhost" + base.rstrip("/"))
+    url = r.request.script_root + r.request.path
     if r.request.query_string:
         url += "?" + r.request.query_string.decode()
     cookie = _cliente.get_cookie("session")

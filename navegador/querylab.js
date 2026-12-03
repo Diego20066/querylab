@@ -9,6 +9,9 @@ const VERSION = document.documentElement.dataset.version || 'dev';
 const INSTANCIA = '/app/instance';
 const ARCHIVOS = ['aula.db', 'secret_key'];
 const CLAVE_SESION = 'querylab-sesion';
+// Carpeta donde está publicada la página: '/' en un dominio propio, '/querylab/' en GitHub Pages.
+const BASE = new URL('.', import.meta.url).pathname;
+const RAIZ = BASE.replace(/\/$/, '');
 
 let py = null;
 let pedir = null;
@@ -88,7 +91,7 @@ async function iniciar() {
   py = await loadPyodide({ indexURL: PYODIDE });
 
   avance('Cargando QueryLab…');
-  const resp = await fetch(`/app.zip?v=${VERSION}`);
+  const resp = await fetch(new URL(`app.zip?v=${VERSION}`, import.meta.url));
   if (!resp.ok) throw new Error(`No se pudo descargar la app (${resp.status}).`);
   py.unpackArchive(await resp.arrayBuffer(), 'zip', { extractDir: '/app' });
 
@@ -116,7 +119,8 @@ async function navegar(destino, metodo, campos, historial) {
   try {
     const url = new URL(destino, location.origin);
     const camposPy = campos ? py.toPy(campos) : null;
-    const r = pedir(metodo, url.pathname + url.search, camposPy).toJs({ dict_converter: Object.fromEntries });
+    const ruta = (url.pathname.startsWith(RAIZ + '/') ? url.pathname.slice(RAIZ.length) : '/') + url.search;
+    const r = pedir(metodo, ruta, camposPy, RAIZ).toJs({ dict_converter: Object.fromEntries });
     if (camposPy) camposPy.destroy();
 
     if (r.sesion) localStorage.setItem(CLAVE_SESION, r.sesion);
@@ -162,12 +166,16 @@ function pintar(html, ancla) {
   else window.scrollTo(0, 0);
 }
 
+function dentro(url) {
+  return url.pathname === RAIZ || url.pathname.startsWith(BASE);
+}
+
 function alClic(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || url.pathname.startsWith('/static/')) return;
+  if (url.origin !== location.origin || !dentro(url) || url.pathname.startsWith(BASE + 'static/')) return;
   if (url.pathname === location.pathname && url.search === location.search && url.hash) return; // solo un ancla
   e.preventDefault();
   navegar(url.pathname + url.search + url.hash, 'GET', null, 'agregar');
@@ -180,7 +188,7 @@ function alEnviar(e) {
   const metodo = ((boton && boton.getAttribute('formmethod')) || form.getAttribute('method') || 'GET').toUpperCase();
   const accion = (boton && boton.getAttribute('formaction')) || form.getAttribute('action') || location.pathname + location.search;
   const url = new URL(accion, location.href);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || !dentro(url)) return;
   e.preventDefault();
   const datos = new FormData(form, boton);
   const campos = [];

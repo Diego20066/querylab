@@ -1,14 +1,15 @@
-"""Arma la carpeta pagina/: QueryLab completo como sitio estático para Cloudflare Pages.
+"""Arma la carpeta docs/: QueryLab completo como sitio estático para GitHub Pages.
 
-Uso:  python construir_pagina.py     (después: git add pagina, commit y push; Cloudflare publica solo)
+Uso:  python construir_pagina.py     (después: git add -A, commit y push; GitHub Pages publica solo)
 
 La app de Flask corre dentro del navegador con Pyodide (Python en WebAssembly):
-  pagina/index.html     pantalla de carga (todas las rutas caen aquí)
-  pagina/querylab.js    carga Python, ejecuta la app y muestra sus páginas
-  pagina/app.zip        el código de la app, sus plantillas y las librerías (Flask y compañía)
-  pagina/static/        estilos, fuentes y app.js, servidos tal cual
+  docs/index.html     pantalla de carga
+  docs/404.html       la misma pantalla: GitHub Pages la entrega en cualquier ruta (/tema/3, /ejercicios...)
+  docs/querylab.js    carga Python, ejecuta la app y muestra sus páginas
+  docs/app.zip        el código de la app, sus plantillas y las librerías (Flask y compañía)
+  docs/static/        estilos, fuentes y app.js, servidos tal cual
 
-En Cloudflare Pages: sin comando de compilación y con «pagina» como directorio de salida.
+Se publica en https://diego20066.github.io/querylab/. Para la raíz de un dominio: python construir_pagina.py /
 """
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-SALIDA = RAIZ / "pagina"
+SALIDA = RAIZ / "docs"
+BASE = "/querylab/"  # carpeta del sitio en GitHub Pages: https://diego20066.github.io/querylab/
 NAVEGADOR = RAIZ / "navegador"
 
 # Librerías puras de Python que necesita la app (versiones fijas para que el resultado sea estable).
@@ -57,7 +59,8 @@ def _librerias(z: zipfile.ZipFile) -> None:
             print(f"  librería {rueda.name}")
 
 
-def construir() -> None:
+def construir(base: str = "/querylab/") -> None:
+    base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
     if SALIDA.exists():
         shutil.rmtree(SALIDA)
     SALIDA.mkdir()
@@ -79,17 +82,14 @@ def construir() -> None:
     js = (NAVEGADOR / "querylab.js").read_bytes()
     (SALIDA / "querylab.js").write_bytes(js)
     version = hashlib.sha256(datos + js).hexdigest()[:12]
-    html = (NAVEGADOR / "index.html").read_text(encoding="utf-8").replace("{{VERSION}}", version)
-    (SALIDA / "index.html").write_text(html, encoding="utf-8", newline="\n")
-    # El zip y el js llevan la versión en la URL: se pueden guardar en caché sin miedo.
-    (SALIDA / "_headers").write_text(
-        "/app.zip\n  Cache-Control: public, max-age=31536000, immutable\n"
-        "/querylab.js\n  Cache-Control: public, max-age=31536000, immutable\n"
-        "/static/*\n  Cache-Control: public, max-age=86400\n",
-        encoding="utf-8", newline="\n")
+    html = (NAVEGADOR / "index.html").read_text(encoding="utf-8")
+    html = html.replace("{{VERSION}}", version).replace("{{BASE}}", base)
+    for nombre in ("index.html", "404.html"):
+        (SALIDA / nombre).write_text(html, encoding="utf-8", newline="\n")
+    (SALIDA / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages: servir los archivos tal cual
 
-    print(f"\nListo: {SALIDA}  (app.zip {len(datos) / 1024:.0f} KB, versión {version})")
+    print(f"\nListo: {SALIDA}  (app.zip {len(datos) / 1024:.0f} KB, versión {version}, carpeta {base})")
 
 
 if __name__ == "__main__":
-    construir()
+    construir(sys.argv[1] if len(sys.argv) > 1 else BASE)
