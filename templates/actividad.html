@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, campos_pregunta %}
+{% block titulo %}{{ a.titulo }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span class="sep" aria-hidden="true">/</span>
+    <a href="{{ url_for('tema', tema_id=a.tema_id) }}">{{ a.t_titulo }}</a><span class="sep" aria-hidden="true">/</span>
+    <span>{{ a.titulo }}</span>
+  </nav>
+  <h1>{{ a.titulo }}</h1>
+  {% if a.descripcion %}<p class="lead">{{ a.descripcion }}</p>{% endif %}
+  {% if es_staff %}<p class="aviso aviso-ok" role="note">Vista previa: tus respuestas se califican pero no se guardan como nota.</p>{% endif %}
+
+  <form method="post" class="actividad" novalidate data-test>
+    {{ csrf() }}
+    {% for p in preguntas %}{{ campos_pregunta(p, loop.index) }}{% endfor %}
+    <div class="barra-test">
+      <span class="contador" data-contador>{{ preguntas|length }} preguntas</span>
+      <button class="btn" type="submit">Calificar</button>
+    </div>
+  </form>
+  <div class="acciones"><a class="btn btn-sec" href="{{ url_for('tema', tema_id=a.tema_id) }}">Volver al tema</a></div>
+</div>
+{% endblock %}

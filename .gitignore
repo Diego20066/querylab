@@ -1,0 +1,13 @@
+# Datos locales: base de datos, clave de sesión y registros (no se comparten)
+instance/
+*.db
+*.log
+
+# Videos de clase: pesan demasiado para GitHub
+videos/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

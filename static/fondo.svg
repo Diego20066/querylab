@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <!-- Fondo de QueryLab: cuadrícula, red de nodos, cilindros de base de datos y palabras de SQL, muy tenues. -->
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#5ad7f0" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <g id="db">
+      <ellipse cx="0" cy="0" rx="22" ry="7" fill="none"/>
+      <path d="M-22 0v30c0 3.9 9.8 7 22 7s22-3.1 22-7V0" fill="none"/>
+      <path d="M-22 15c0 3.9 9.8 7 22 7s22-3.1 22-7" fill="none"/>
+    </g>
+  </defs>
+  <rect width="640" height="640" fill="url(#grid)"/>
+
+  <!-- red de nodos (relaciones entre tablas) -->
+  <g stroke="#5ad7f0" stroke-opacity="0.09" stroke-width="1" fill="none">
+    <path d="M70 120 L190 70 L300 150 L420 90 L560 160"/>
+    <path d="M190 70 L230 250 L300 150"/>
+    <path d="M420 90 L470 280 L560 160"/>
+    <path d="M60 420 L170 360 L290 450 L410 380 L560 470"/>
+    <path d="M170 360 L230 250 L410 380 L470 280"/>
+    <path d="M290 450 L330 580 L470 560 L560 470"/>
+  </g>
+  <g fill="#5ad7f0" fill-opacity="0.16">
+    <circle cx="70" cy="120" r="3"/><circle cx="190" cy="70" r="3.5"/><circle cx="300" cy="150" r="3"/>
+    <circle cx="420" cy="90" r="3.5"/><circle cx="560" cy="160" r="3"/><circle cx="230" cy="250" r="4"/>
+    <circle cx="470" cy="280" r="3.5"/><circle cx="60" cy="420" r="3"/><circle cx="170" cy="360" r="3.5"/>
+    <circle cx="290" cy="450" r="3"/><circle cx="410" cy="380" r="4"/><circle cx="560" cy="470" r="3"/>
+    <circle cx="330" cy="580" r="3"/><circle cx="470" cy="560" r="3.5"/>
+  </g>
+
+  <!-- cilindros de base de datos -->
+  <g stroke="#c58cf7" stroke-opacity="0.12" stroke-width="1.4">
+    <use href="#db" x="110" y="220"/>
+    <use href="#db" x="520" y="330"/>
+    <use href="#db" x="360" y="520"/>
+  </g>
+  <g stroke="#6ee7a8" stroke-opacity="0.1" stroke-width="1.4">
+    <use href="#db" x="590" y="40"/>
+    <use href="#db" x="40" y="560"/>
+  </g>
+
+  <!-- palabras de T-SQL -->
+  <g font-family="Consolas, 'Cascadia Mono', monospace" font-size="13" fill="#9fb4d8" fill-opacity="0.07">
+    <text x="250" y="40">SELECT * FROM</text>
+    <text x="340" y="230">JOIN ON</text>
+    <text x="30" y="300">BEGIN TRAN</text>
+    <text x="420" y="440">COMMIT;</text>
+    <text x="80" y="500">WHERE id IN (…)</text>
+    <text x="470" y="620">@@FETCH_STATUS</text>
+    <text x="200" y="620">CREATE TRIGGER</text>
+    <text x="500" y="240">{ }</text>
+  </g>
+  <g font-family="Consolas, monospace" font-size="11" fill="#5ad7f0" fill-opacity="0.06">
+    <text x="20" y="40">01001011</text>
+    <text x="580" y="560">1101</text>
+    <text x="250" y="330">0110 1001</text>
+  </g>
+</svg>

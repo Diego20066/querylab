@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar actividad' if a else 'Nueva actividad' }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('tema', tema_id=t.id) }}">{{ t.titulo }}</a><span class="sep" aria-hidden="true">/</span>
+    <span>{{ 'Editar actividad' if a else 'Nueva actividad' }}</span>
+  </nav>
+  <h1>{{ 'Editar actividad' if a else 'Nueva actividad' }}</h1>
+  {% if n_intentos %}
+  <p class="aviso aviso-error" role="note">Esta actividad ya tiene {{ n_intentos }} {{ 'intento' if n_intentos == 1 else 'intentos' }}.
+    Los cambios valen para los intentos nuevos; las notas ya guardadas no se recalculan.</p>
+  {% endif %}
+
+  <form method="post" class="formulario ancho" id="form-preguntas">
+    {{ csrf() }}
+    <input type="hidden" name="payload" value="">
+    <section class="caja">
+      <div class="cabecera"><h2>Datos de la actividad</h2></div>
+      <div class="cuerpo">
+        <label for="act-titulo">Título</label>
+        <input id="act-titulo" type="text" maxlength="120" value="{{ inicial.titulo }}" required>
+        <label for="act-desc">Descripción (opcional)</label>
+        <textarea id="act-desc" rows="2" maxlength="500">{{ inicial.descripcion }}</textarea>
+      </div>
+    </section>
+
+    <h2>Preguntas</h2>
+    <div id="editor" aria-live="polite"></div>
+
+    <div class="agregar-pregunta">
+      <label for="nuevo-tipo">Agregar una pregunta de tipo</label>
+      <select id="nuevo-tipo">
+        <option value="opcion">Opción múltiple</option>
+        <option value="vf">Verdadero o falso</option>
+        <option value="completar">Completar</option>
+        <option value="ordenar">Ordenar</option>
+      </select>
+      <button class="btn-chico" type="button" id="agregar">Agregar pregunta</button>
+    </div>
+
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar actividad</button>
+      <a class="btn btn-sec" href="{{ url_for('tema', tema_id=t.id) }}">Cancelar</a>
+    </div>
+  </form>
+  <script type="application/json" id="inicial">{{ inicial|tojson }}</script>
+</div>
+{% endblock %}

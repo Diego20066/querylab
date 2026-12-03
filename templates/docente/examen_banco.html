@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Banco del examen{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Banco del examen</h1>
+  <p class="lead">Son las {{ preguntas|length }} preguntas del examen de la materia. De aquí salen los {{ n_tests }} tests de {{ por_test }} preguntas del simulador del examen.</p>
+
+  <article class="caja" data-unidad="4">
+    <div class="cabecera">
+      <h2>Preguntas</h2>
+      <span class="etiqueta derecha">{{ preguntas|length }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col" class="num">n</th>
+            <th scope="col">pregunta</th>
+            <th scope="col">material</th>
+            <th scope="col">acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in preguntas %}
+          <tr>
+            <td class="num">{{ p.numero }}</td>
+            <td>{{ p.enunciado|truncate(140) }}</td>
+            <td>{% if p.contexto %}<span class="etiqueta-tipo">diagrama o código</span>{% else %}<span class="vacio">—</span>{% endif %}</td>
+            <td class="celda-acciones">
+              <a href="{{ url_for('examen_pregunta', pregunta_id=p.id) }}">Editar</a>
+              <form class="en-linea" method="post" action="{{ url_for('examen_pregunta_eliminar', pregunta_id=p.id) }}" data-confirm="¿Eliminar esta pregunta del banco del examen?">
+                {{ csrf() }}<button class="enlace peligro" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="vacio">Todavía no hay preguntas del examen.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <h2>Agregar preguntas al examen</h2>
+  <form method="post" class="formulario ancho" id="form-preguntas">
+    {{ csrf() }}
+    <input type="hidden" name="payload" value="">
+    <div id="editor" aria-live="polite"></div>
+    <div class="agregar-pregunta">
+      <label for="nuevo-tipo">Agregar una pregunta de tipo</label>
+      <select id="nuevo-tipo">
+        <option value="opcion">Opción múltiple</option>
+        <option value="vf">Verdadero o falso</option>
+        <option value="completar">Completar</option>
+        <option value="ordenar">Ordenar</option>
+      </select>
+      <button class="btn-chico" type="button" id="agregar">Agregar pregunta</button>
+    </div>
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar en el banco del examen</button>
+      <a class="btn btn-sec" href="{{ url_for('banco') }}">Cancelar</a>
+    </div>
+  </form>
+  <script type="application/json" id="inicial">{{ {"preguntas": []}|tojson }}</script>
+</div>
+{% endblock %}

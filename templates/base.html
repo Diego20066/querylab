@@ -1,0 +1,100 @@
+{% from "_macros.html" import csrf, icono %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · QueryLab</title>
+  <meta name="theme-color" content="#0a0f1d">
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fuentes/work-sans-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fuentes/plex-serif-700.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tema-neon.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    {% if user %}<button class="menu-btn" type="button" aria-expanded="false" aria-controls="explorador">{{ icono('menu') }}<span>Menú</span></button>{% endif %}
+    <a class="marca" href="{{ url_for('inicio') if user else url_for('login') }}">
+      <img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="" width="30" height="30">
+      <span class="marca-texto"><b>QueryLab</b><span>Bases de Datos · SQL Server</span></span>
+    </a>
+    {% if user %}
+    <p class="ruta" aria-hidden="true"><span class="prompt">~/querylab</span><span class="sep">/</span><span class="actual">{{ self.titulo()|striptags|trim }}</span></p>
+    <div class="barra-usuario">
+      {% set partes = (user.nombre or '?').split() %}
+      <span class="quien">
+        <span class="avatar" aria-hidden="true">{{ (partes[0][:1] ~ (partes[1][:1] if partes|length > 1 else ''))|upper }}</span>
+        <span class="datos"><span class="nombre">{{ user.nombre }}</span><span class="rol">{{ ROLES[user.rol] }}</span></span>
+      </span>
+      <form method="post" action="{{ url_for('salir') }}">{{ csrf() }}<button class="enlace-barra" type="submit" title="Cerrar sesión">{{ icono('salir') }}<span>Salir</span></button></form>
+    </div>
+    {% endif %}
+  </header>
+
+  {% if user %}
+  <div class="shell">
+    <aside id="explorador" class="explorador" aria-label="Menú del curso">
+      <nav>
+        <div class="exp-grupo">
+          <p class="exp-titulo">Contenido</p>
+          <ul class="arbol">
+            <li><a href="{{ url_for('inicio') }}"{% if active_section == 'inicio' %} aria-current="page"{% endif %}>{{ icono('casa') }}<span>Inicio del curso</span></a></li>
+          </ul>
+          <ul class="arbol">
+            {% for u, temas in arbol %}
+            <li data-unidad="{{ (u.numero - 1) % 4 + 1 }}">
+              <details{% if active_unit == u.id %} open{% endif %}>
+                <summary><span class="insignia" aria-hidden="true">{{ u.numero }}</span><span class="rotulo"><b>Unidad {{ u.numero }}</b><small>{{ u.titulo }}</small></span></summary>
+                <ul>
+                  <li><a href="{{ url_for('unidad', unidad_id=u.id) }}"{% if active_unit == u.id and not active_tema %} aria-current="page"{% endif %}><span>Resumen de la unidad</span></a></li>
+                  {% for t in temas %}
+                  <li><a href="{{ url_for('tema', tema_id=t.id) }}"{% if active_tema == t.id %} aria-current="page"{% endif %}>{{ icono('doc') }}<span>{{ t.titulo }}</span></a></li>
+                  {% endfor %}
+                </ul>
+              </details>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="exp-grupo">
+          <p class="exp-titulo">Práctica</p>
+          <ul class="arbol">
+            <li><a href="{{ url_for('ejercicios') }}"{% if active_section == 'ejercicios' %} aria-current="page"{% endif %}>{{ icono('codigo') }}<span>Simulador de ejercicios</span></a></li>
+            <li><a href="{{ url_for('examen') }}"{% if active_section == 'examen' %} aria-current="page"{% endif %}>{{ icono('examen') }}<span>Simulador del examen</span></a></li>
+            <li><a href="{{ url_for('videos') }}"{% if active_section == 'videos' %} aria-current="page"{% endif %}>{{ icono('video') }}<span>Videos de clase</span></a></li>
+            {% if user.rol == 'alumno' %}
+            <li><a href="{{ url_for('mis_notas') }}"{% if active_section == 'mis_notas' %} aria-current="page"{% endif %}>{{ icono('notas') }}<span>Mis notas</span></a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        {% if es_staff %}
+        <div class="exp-grupo">
+          <p class="exp-titulo">Administración</p>
+          <ul class="arbol">
+            <li><a href="{{ url_for('panel') }}"{% if request.endpoint == 'panel' %} aria-current="page"{% endif %}>{{ icono('panel') }}<span>Panel</span></a></li>
+            <li><a href="{{ url_for('banco') }}"{% if request.endpoint in ('banco', 'banco_unidad', 'banco_pregunta') %} aria-current="page"{% endif %}>{{ icono('banco') }}<span>Banco de preguntas</span></a></li>
+            <li><a href="{{ url_for('examen_banco') }}"{% if request.endpoint in ('examen_banco', 'examen_pregunta') %} aria-current="page"{% endif %}>{{ icono('examen') }}<span>Banco del examen</span></a></li>
+            <li><a href="{{ url_for('notas') }}"{% if request.endpoint in ('notas', 'notas_alumno', 'notas_actividad') %} aria-current="page"{% endif %}>{{ icono('notas') }}<span>Notas de alumnos</span></a></li>
+            <li><a href="{{ url_for('usuarios') }}"{% if request.endpoint == 'usuarios' %} aria-current="page"{% endif %}>{{ icono('personas') }}<span>Usuarios</span></a></li>
+          </ul>
+        </div>
+        {% endif %}
+      </nav>
+    </aside>
+    <main id="contenido" tabindex="-1"{% if active_unit %} data-unidad="{{ (numero_de_unidad.get(active_unit, 1) - 1) % 4 + 1 }}"{% endif %}>
+      {% include "_avisos.html" %}
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main id="contenido" class="solo" tabindex="-1">
+    {% include "_avisos.html" %}
+    {% block contenido_anonimo %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>

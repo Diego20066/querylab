@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, campos_pregunta %}
+{% block titulo %}{{ s.etiqueta }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    {% if s.origen == 'examen' %}
+    <a href="{{ url_for('examen') }}">Simulador del examen</a>
+    {% else %}
+    <a href="{{ url_for('simulador') }}">Simulador por unidad</a>
+    {% endif %}
+    <span class="sep" aria-hidden="true">/</span><span>{{ s.etiqueta }}</span>
+  </nav>
+  <h1>{{ s.etiqueta }}</h1>
+  <p class="lead">{{ preguntas|length }} preguntas variadas. Respóndelas todas y pulsa «Calificar»: verás la nota, las respuestas correctas y la explicación de cada una.</p>
+
+  <form method="post" class="actividad ancha" novalidate data-test data-inicio="{{ s.creado }}">
+    {{ csrf() }}
+    {% for p in preguntas %}{{ campos_pregunta(p, loop.index) }}{% endfor %}
+    <div class="barra-test">
+      <span class="contador" data-contador>0 de {{ preguntas|length }} respondidas</span>
+      <span class="cronometro" data-cronometro hidden></span>
+      <button class="btn" type="submit">Calificar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

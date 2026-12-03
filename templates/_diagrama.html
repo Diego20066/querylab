@@ -1,0 +1,17 @@
+{# Diagrama de tablas de un ejercicio: una ficha por tabla, como en SQL Server. #}
+<div class="diagrama" role="group" aria-label="Diagrama de la base de datos">
+  {% for t in diagrama %}
+  <table class="ficha-tabla">
+    <caption>{{ t.nombre }}</caption>
+    <thead><tr><th scope="col">columna</th><th scope="col">tipo</th></tr></thead>
+    <tbody>
+      {% for c in t.columnas %}
+      <tr{% if c.pk %} class="pk"{% endif %}>
+        <td>{% if c.pk %}<span class="llave" title="Clave primaria">PK</span>{% endif %}{{ c.nombre }}{% if c.fk %} <span class="fk" title="Clave foránea">→ {{ c.fk }}</span>{% endif %}</td>
+        <td>{{ c.tipo }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</div>

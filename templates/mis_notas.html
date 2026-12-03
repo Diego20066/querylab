@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nota_color %}
+{% block titulo %}{{ 'Mis notas' if propio else 'Notas de ' ~ alumno.nombre }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  {% if not propio %}
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('notas') }}">Notas de alumnos</a><span class="sep" aria-hidden="true">/</span><span>{{ alumno.nombre }}</span>
+  </nav>
+  {% endif %}
+  <h1>{{ 'Mis notas' if propio else alumno.nombre }}</h1>
+  <p class="lead">{% if not propio %}Usuario: {{ alumno.username }}. {% endif %}Todas las notas están sobre 10.</p>
+
+  <article class="caja" data-unidad="1">
+    <div class="cabecera">
+      <h2>Actividades de los temas</h2>
+      <span class="etiqueta derecha">{{ intentos|length }} {{ 'intento' if intentos|length == 1 else 'intentos' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">actividad</th>
+            <th scope="col">tema</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in intentos %}
+          <tr>
+            <td>{{ i.actividad }}</td>
+            <td>Unidad {{ i.unidad }}: {{ i.tema }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('intento', intento_id=i.id) }}">Ver respuestas</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">{{ 'Todavía no has resuelto ninguna actividad. Abre un tema y empieza por la primera.' if propio else 'Este alumno todavía no ha resuelto actividades.' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="caja" data-unidad="2">
+    <div class="cabecera">
+      <h2>Simulador del examen</h2>
+      <span class="etiqueta derecha">{{ sim|length }} {{ 'test' if sim|length == 1 else 'tests' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col" class="num">tiempo</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in sim %}
+          <tr>
+            <td>{{ i.etiqueta }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td class="num">{{ i.segundos|duracion }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('simulador_resultado', intento_id=i.id) }}">Ver respuestas</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">{{ 'Todavía no has hecho ningún test del simulador.' if propio else 'Este alumno todavía no ha hecho tests del simulador.' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="caja" data-unidad="4">
+    <div class="cabecera">
+      <h2>Simulador de ejercicios</h2>
+      <span class="etiqueta derecha">{{ ej|length }} {{ 'ejercicio' if ej|length == 1 else 'ejercicios' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col" class="num">tiempo</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in ej %}
+          <tr>
+            <td>{{ ejercicios_nombres.get(i.test, 'Test ' ~ i.test) }} · {{ ejercicios_titulos.get(i.test, '') }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td class="num">{{ i.segundos|duracion }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('ejercicio_resultado', intento_id=i.id) }}">Ver revisión</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">{{ 'Todavía no has resuelto ningún ejercicio.' if propio else 'Este alumno todavía no ha resuelto ejercicios.' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  {% if propio %}
+  <div class="acciones">
+    <a class="btn" href="{{ url_for('ejercicios') }}">Ir al simulador de ejercicios</a>
+    <a class="btn btn-sec" href="{{ url_for('examen') }}">Ir al simulador del examen</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

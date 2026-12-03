@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nota_color %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Panel de administración</h1>
+  <p class="lead">Agrega contenido, arma actividades y tests, y revisa cómo van los alumnos.</p>
+
+  <div class="tiras">
+    <div class="tira" data-unidad="1"><p class="valor">{{ cifras.alumnos }}</p><p class="etiqueta">alumnos</p></div>
+    <div class="tira" data-unidad="2"><p class="valor">{{ cifras.temas }}</p><p class="etiqueta">temas publicados</p></div>
+    <div class="tira" data-unidad="3"><p class="valor">{{ cifras.actividades }}</p><p class="etiqueta">actividades</p></div>
+    <div class="tira" data-unidad="4"><p class="valor">{{ cifras.banco }}</p><p class="etiqueta">preguntas en el banco</p></div>
+    <div class="tira" data-unidad="1"><p class="valor">{{ cifras.examen }}</p><p class="etiqueta">preguntas del examen</p></div>
+    <div class="tira" data-unidad="2"><p class="valor">{{ cifras.intentos }}</p><p class="etiqueta">intentos en actividades</p></div>
+    <div class="tira" data-unidad="3"><p class="valor">{{ cifras.sim }}</p><p class="etiqueta">tests resueltos</p></div>
+  </div>
+
+  <section class="caja">
+    <div class="cabecera"><h2>Qué puedes hacer</h2></div>
+    <div class="cuerpo">
+      <div class="acciones pegada">
+        <a class="btn btn-sec" href="{{ url_for('unidad_form') }}">Agregar unidad</a>
+        <a class="btn btn-sec" href="{{ url_for('banco') }}">Banco de preguntas</a>
+        <a class="btn btn-sec" href="{{ url_for('examen_banco') }}">Banco del examen</a>
+        <a class="btn btn-sec" href="{{ url_for('notas') }}">Notas de alumnos</a>
+        <a class="btn btn-sec" href="{{ url_for('usuarios') }}">Usuarios</a>
+      </div>
+      <p class="ayuda">Para agregar un tema entra a una unidad; para crear una actividad entra a un tema.
+        Las preguntas del simulador se administran desde el banco.</p>
+    </div>
+  </section>
+
+  <article class="caja">
+    <div class="cabecera"><h2>Últimos intentos de los alumnos</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">alumno</th>
+            <th scope="col">actividad o test</th>
+            <th scope="col">tipo</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in recientes %}
+          <tr>
+            <td>{{ i.nombre }}</td>
+            <td>{{ i.que }}</td>
+            <td><span class="etiqueta-tipo">{{ i.clase }}</span></td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('simulador_resultado', intento_id=i.id) if i.clase == 'simulador' else url_for('intento', intento_id=i.id) }}">Ver respuestas</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="vacio">Todavía no hay intentos. Cuando tus alumnos resuelvan actividades o tests, aparecerán aquí.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

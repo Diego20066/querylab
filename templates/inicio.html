@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, icono, nota_color %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <section class="portada">
+    <p class="sobre">QueryLab · Administración de Bases de Datos</p>
+    <h1>Aprende SQL Server consulta a consulta</h1>
+    <p class="lead">Estudia los temas de cada unidad con T-SQL real, mira las clases grabadas, resuelve los ejercicios prácticos con calificación al momento y mide cómo vas con el simulador del examen.</p>
+    <p class="consola" aria-hidden="true"><span class="prompt">SQL&gt;</span> SELECT * FROM temas WHERE estudiado = 0;<span class="cursor"></span></p>
+  </section>
+
+  {% if resumen %}
+  <div class="tiras">
+    <div class="tira" data-unidad="1">
+      <p class="valor">{{ resumen.hechas }}</p>
+      <p class="etiqueta">actividades resueltas</p>
+    </div>
+    <div class="tira" data-unidad="2">
+      <p class="valor">{{ resumen.promedio|nota }}</p>
+      <p class="etiqueta">promedio en actividades</p>
+    </div>
+    <div class="tira" data-unidad="3">
+      <p class="valor">{{ resumen.sim }}</p>
+      <p class="etiqueta">tests del simulador</p>
+    </div>
+    <div class="tira" data-unidad="4">
+      <p class="valor">{{ resumen.mejor_sim|nota }}</p>
+      <p class="etiqueta">mejor nota en el simulador</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <h2>Unidades</h2>
+  <div class="rejilla-cajas">
+    {% for u in unidades %}
+    <article class="caja ficha-unidad" data-unidad="{{ (u.numero - 1) % 4 + 1 }}">
+      <div class="cabecera">
+        <span class="numero">Unidad {{ u.numero }}</span>
+        <span class="etiqueta derecha">{{ u.n_temas }} {{ 'tema' if u.n_temas == 1 else 'temas' }}</span>
+      </div>
+      <div class="cuerpo">
+        <h2 class="titulo"><a href="{{ url_for('unidad', unidad_id=u.id) }}">{{ u.titulo }}</a></h2>
+        <p class="desc">{{ u.descripcion }}</p>
+      </div>
+      <div class="pie">
+        {% if user.rol == 'alumno' %}
+        <div class="progreso-fila">
+          <progress class="progreso" max="{{ u.n_temas or 1 }}" value="{{ u.n_vistos }}" aria-label="Temas vistos de la unidad {{ u.numero }}"></progress>
+          <span class="texto">{{ u.n_vistos }}/{{ u.n_temas }} vistos</span>
+        </div>
+        {% endif %}
+        <div class="medidas">
+          <span class="medida"><b>{{ u.n_act }}</b> actividades</span>
+          <span class="medida"><b>{{ u.n_banco }}</b> preguntas de práctica</span>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <p class="vacio">Todavía no hay unidades.</p>
+    {% endfor %}
+  </div>
+
+  {% if es_staff %}
+  <div class="acciones">
+    <a class="btn btn-sec" href="{{ url_for('unidad_form') }}">Agregar unidad</a>
+    <a class="btn btn-sec" href="{{ url_for('panel') }}">Panel de administración</a>
+  </div>
+  {% endif %}
+
+  <h2>Práctica</h2>
+  <ul class="lista-secciones">
+    <li data-unidad="2">{{ icono('codigo') }}<div>
+      <a href="{{ url_for('ejercicios') }}">Simulador de ejercicios</a>
+      <p>Los 4 tests prácticos del parcial: escribes el código T-SQL y se califica al momento, con la explicación de cada criterio.</p>
+    </div></li>
+    <li data-unidad="4">{{ icono('examen') }}<div>
+      <a href="{{ url_for('examen') }}">Simulador del examen</a>
+      <p>Las preguntas del examen de la materia, con sus diagramas y códigos, en tests de 15.</p>
+    </div></li>
+    <li data-unidad="3">{{ icono('video') }}<div>
+      <a href="{{ url_for('videos') }}">Videos de clase</a>
+      <p>Las clases grabadas, enlazadas con el tema que explica cada una.</p>
+    </div></li>
+  </ul>
+</div>
+{% endblock %}

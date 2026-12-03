@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, icono, nota_color %}
+{% block titulo %}{{ t.titulo }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span class="sep" aria-hidden="true">/</span>
+    <a href="{{ url_for('unidad', unidad_id=t.unidad_id) }}">Unidad {{ t.u_numero }}</a><span class="sep" aria-hidden="true">/</span>
+    <span>{{ t.titulo }}</span>
+  </nav>
+  <h1>{{ t.titulo }}</h1>
+
+  {% if es_staff %}
+  <div class="acciones">
+    <a class="btn btn-sec" href="{{ url_for('tema_form', tema_id=t.id) }}">Editar tema</a>
+    <a class="btn btn-sec" href="{{ url_for('actividad_form', tema=t.id) }}">Nueva actividad</a>
+    <form class="en-linea" method="post" action="{{ url_for('tema_eliminar', tema_id=t.id) }}" data-confirm="¿Eliminar este tema con sus actividades e intentos? Esta acción no se puede deshacer.">
+      {{ csrf() }}<button class="btn btn-peligro" type="submit">Eliminar tema</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if videos_tema %}
+  <ul class="lista-secciones videos-tema">
+    {% for v in videos_tema %}
+    <li>{{ icono('video') }}<div>
+      <a href="{{ url_for('video', slug=v.slug) }}">Ver la {{ v.titulo|lower }} en video</a>
+      <p>La explicación del docente de este tema.</p>
+    </div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if t.objetivo %}
+  <section class="caja objetivo" aria-labelledby="h-objetivo">
+    <div class="cabecera"><h2 id="h-objetivo">Objetivo del aprendizaje</h2></div>
+    <div class="cuerpo"><p>{{ t.objetivo }}</p></div>
+  </section>
+  {% endif %}
+
+  <section class="caja">
+    <div class="cabecera">
+      <h2>Contenido del tema</h2>
+      {% if t.fuente %}<span class="etiqueta derecha">presentación {{ t.fuente }}</span>{% endif %}
+    </div>
+    <div class="cuerpo">
+      <article class="lectura">
+        {% if t.contenido %}{{ t.contenido|rich }}{% else %}<p class="vacio">Este tema todavía no tiene contenido.</p>{% endif %}
+      </article>
+    </div>
+  </section>
+
+  {% if repasos %}
+  <section class="caja" aria-labelledby="h-repaso">
+    <div class="cabecera">
+      <h2 id="h-repaso">Preguntas de repaso</h2>
+      <span class="etiqueta derecha">{{ repasos|length }}</span>
+    </div>
+    <div class="cuerpo">
+      <p class="ayuda">Piensa tu respuesta y luego ábrela para comprobarla.</p>
+      <div class="repaso-lista">
+        {% for r in repasos %}
+        <details>
+          <summary>{{ r.pregunta|inline }}</summary>
+          <p>{{ r.respuesta|inline }}</p>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="caja" aria-labelledby="h-act">
+    <div class="cabecera">
+      <h2 id="h-act">Actividades del tema</h2>
+      <span class="etiqueta derecha">{{ actividades|length }}</span>
+    </div>
+    {% if actividades %}
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">actividad</th>
+            <th scope="col" class="num">preguntas</th>
+            {% if user.rol == 'alumno' %}<th scope="col" class="num">mejor_nota</th><th scope="col" class="num">intentos</th>{% endif %}
+            <th scope="col">{{ 'acciones' if es_staff else '' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in actividades %}
+          <tr>
+            <td>
+              <a class="fila-enlace" href="{{ url_for('actividad', actividad_id=a.id) }}">{{ a.titulo }}</a>
+              {% if a.descripcion %}<span class="sub">{{ a.descripcion }}</span>{% endif %}
+            </td>
+            <td class="num">{{ a.n_preg }}</td>
+            {% if user.rol == 'alumno' %}
+            <td class="num">{{ nota_color(a.mejor) }}</td>
+            <td class="num">{{ a.n_intentos }}</td>
+            {% endif %}
+            <td class="celda-acciones">
+              {% if es_staff %}
+              <a href="{{ url_for('actividad_form', actividad_id=a.id) }}">Editar</a>
+              <a href="{{ url_for('notas_actividad', actividad_id=a.id) }}">Notas</a>
+              <form class="en-linea" method="post" action="{{ url_for('actividad_eliminar', actividad_id=a.id) }}" data-confirm="¿Eliminar esta actividad y todos sus intentos?">
+                {{ csrf() }}<button class="enlace peligro" type="submit">Eliminar</button>
+              </form>
+              {% else %}
+              <a href="{{ url_for('actividad', actividad_id=a.id) }}">{{ 'Repetir' if a.n_intentos else 'Resolver' }}</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="cuerpo">
+      <p class="vacio">Este tema todavía no tiene actividades.{% if es_staff %} Crea la primera con «Nueva actividad».{% endif %}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <nav class="paginacion" aria-label="Tema anterior y siguiente">
+    {% if anterior %}<a class="ant" href="{{ url_for('tema', tema_id=anterior.id) }}"><small>Tema anterior</small><span>{{ anterior.titulo }}</span></a>{% else %}<span></span>{% endif %}
+    {% if siguiente %}<a class="sig" href="{{ url_for('tema', tema_id=siguiente.id) }}"><small>Tema siguiente</small><span>{{ siguiente.titulo }}</span></a>{% endif %}
+  </nav>
+</div>
+{% endblock %}

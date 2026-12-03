@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Error {{ codigo }}{% endblock %}
+{% macro cuerpo() %}
+<div class="error-pagina">
+  <h1>{{ {400: 'No pudimos procesar la solicitud', 403: 'No tienes acceso a esta página', 404: 'No encontramos esa página', 429: 'Demasiados intentos'}.get(codigo, 'Algo salió mal') }}</h1>
+  <p class="lead">{{ mensaje }}</p>
+  <div class="acciones"><a class="btn" href="{{ url_for('inicio') }}">Ir al inicio</a></div>
+</div>
+{% endmacro %}
+{% block contenido %}{{ cuerpo() }}{% endblock %}
+{% block contenido_anonimo %}{{ cuerpo() }}{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, icono %}
+{% block titulo %}Unidad {{ u.numero }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span class="sep" aria-hidden="true">/</span><span>Unidad {{ u.numero }}</span>
+  </nav>
+  <h1>{{ u.titulo }}</h1>
+  {% if u.descripcion %}<p class="lead">{{ u.descripcion }}</p>{% endif %}
+
+  {% if es_staff %}
+  <div class="acciones">
+    <a class="btn btn-sec" href="{{ url_for('tema_form', unidad=u.id) }}">Agregar tema</a>
+    <a class="btn btn-sec" href="{{ url_for('unidad_form', unidad_id=u.id) }}">Editar unidad</a>
+    <a class="btn btn-sec" href="{{ url_for('banco_unidad', unidad_id=u.id) }}">Banco de preguntas</a>
+    {% if es_admin %}
+    <form class="en-linea" method="post" action="{{ url_for('unidad_eliminar', unidad_id=u.id) }}" data-confirm="¿Eliminar la unidad y todos sus temas, actividades, preguntas e intentos? Esta acción no se puede deshacer.">
+      {{ csrf() }}<button class="btn btn-peligro" type="submit">Eliminar unidad</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <article class="caja">
+    <div class="cabecera">
+      <h2>Temas de la unidad</h2>
+      <span class="etiqueta derecha">{{ temas|length }} {{ 'tema' if temas|length == 1 else 'temas' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col" class="num">orden</th>
+            <th scope="col">tema</th>
+            <th scope="col" class="num">actividades</th>
+            {% if user.rol == 'alumno' %}<th scope="col">estado</th>{% endif %}
+            {% if es_staff %}<th scope="col">acciones</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in temas %}
+          <tr>
+            <td class="num">{{ t.orden }}</td>
+            <td>
+              <a class="fila-enlace" href="{{ url_for('tema', tema_id=t.id) }}">{{ t.titulo }}</a>
+              {% if t.objetivo %}<span class="sub">{{ t.objetivo|truncate(120) }}</span>{% endif %}
+            </td>
+            <td class="num">{{ t.n_act }}</td>
+            {% if user.rol == 'alumno' %}
+            <td>{% if t.visto %}<span class="estado ok">{{ icono('ok') }} Visto</span>{% else %}<span class="vacio">Pendiente</span>{% endif %}</td>
+            {% endif %}
+            {% if es_staff %}
+            <td class="celda-acciones">
+              <a href="{{ url_for('tema_form', tema_id=t.id) }}">Editar</a>
+              <a href="{{ url_for('actividad_form', tema=t.id) }}">Nueva actividad</a>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">Esta unidad todavía no tiene temas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar unidad' if u else 'Nueva unidad' }}{% endblock %}
+{% block contenido %}
+<div class="contenedor angosto">
+  <h1>{{ 'Editar unidad' if u else 'Nueva unidad' }}</h1>
+  <section class="caja">
+    <div class="cabecera"><h2>Datos de la unidad</h2></div>
+    <div class="cuerpo">
+      <form method="post" class="formulario ancho">
+        {{ csrf() }}
+        <div class="fila-campos">
+          <div class="corto">
+            <label for="numero">Número</label>
+            <input id="numero" name="numero" type="number" min="1" max="99" value="{{ datos.numero }}" required>
+          </div>
+          <div>
+            <label for="titulo">Título</label>
+            <input id="titulo" name="titulo" type="text" maxlength="150" value="{{ datos.titulo }}" required>
+          </div>
+        </div>
+        <label for="descripcion">Descripción breve</label>
+        <textarea id="descripcion" name="descripcion" rows="3" maxlength="500">{{ datos.descripcion }}</textarea>
+        <div class="acciones">
+          <button class="btn" type="submit">Guardar unidad</button>
+          <a class="btn btn-sec" href="{{ url_for('unidad', unidad_id=u.id) if u else url_for('inicio') }}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

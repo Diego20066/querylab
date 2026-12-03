@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Usuarios</h1>
+  <p class="lead">Hay dos roles: el administrador maneja el contenido, los tests, las notas y las cuentas; los alumnos estudian y practican. Los alumnos también pueden crear su propia cuenta desde la pantalla de acceso.</p>
+
+  {% if es_admin %}
+  <section class="caja" data-unidad="2">
+    <div class="cabecera"><h2>Crear una cuenta</h2></div>
+    <div class="cuerpo">
+      <form method="post" class="formulario ancho">
+        {{ csrf() }}
+        <div class="fila-campos">
+          <div><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" type="text" maxlength="80" value="{{ datos.nombre }}" required></div>
+          <div><label for="username">Usuario</label><input id="username" name="username" type="text" maxlength="30" value="{{ datos.username }}" required></div>
+        </div>
+        <div class="fila-campos">
+          <div><label for="password">Contraseña inicial</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div>
+            <label for="rol">Rol</label>
+            <select id="rol" name="rol">
+              {% for clave, nombre in ROLES.items() %}<option value="{{ clave }}"{% if datos.rol == clave %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="acciones"><button class="btn" type="submit">Crear cuenta</button></div>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  <article class="caja">
+    <div class="cabecera">
+      <h2>Cuentas existentes</h2>
+      <span class="etiqueta derecha">{{ lista|length }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla tabla-usuarios">
+        <thead>
+          <tr>
+            <th scope="col">usuario</th>
+            <th scope="col">nombre y rol</th>
+            <th scope="col" class="num">actividad</th>
+            <th scope="col">nueva_contraseña</th>
+            {% if es_admin %}<th scope="col"></th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in lista %}
+          <tr>
+            <td class="dato">{{ u.username }}<span class="sub">{{ u.creado|fecha }}</span></td>
+            <td>
+              {% if es_admin %}
+              <form class="en-linea" method="post" action="{{ url_for('usuario_editar', user_id=u.id) }}">
+                {{ csrf() }}
+                <label class="sr" for="nombre-{{ u.id }}">Nombre de {{ u.nombre }}</label>
+                <input id="nombre-{{ u.id }}" name="nombre" type="text" maxlength="80" value="{{ u.nombre }}" required>
+                <label class="sr" for="rol-{{ u.id }}">Rol de {{ u.nombre }}</label>
+                <select id="rol-{{ u.id }}" name="rol">
+                  {% for clave, nombre in ROLES.items() %}<option value="{{ clave }}"{% if u.rol == clave %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                </select>
+                <button class="btn-chico" type="submit">Guardar</button>
+              </form>
+              {% else %}
+              {{ u.nombre }} <span class="etiqueta-tipo">{{ ROLES[u.rol]|lower }}</span>
+              {% endif %}
+            </td>
+            <td class="num">{{ u.n_act + u.n_sim }}</td>
+            <td>
+              {% if es_admin or u.rol == 'alumno' %}
+              <form class="en-linea" method="post" action="{{ url_for('usuario_clave', user_id=u.id) }}">
+                {{ csrf() }}
+                <label class="sr" for="clave-{{ u.id }}">Nueva contraseña para {{ u.nombre }}</label>
+                <input id="clave-{{ u.id }}" name="password" type="password" minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                <button class="btn-chico" type="submit">Cambiar</button>
+              </form>
+              {% else %}<span class="vacio">—</span>{% endif %}
+            </td>
+            {% if es_admin %}
+            <td>
+              {% if u.id != user.id %}
+              <form class="en-linea" method="post" action="{{ url_for('usuario_eliminar', user_id=u.id) }}" data-confirm="¿Eliminar la cuenta de {{ u.nombre }} y todas sus notas?">
+                {{ csrf() }}<button class="enlace peligro" type="submit">Eliminar</button>
+              </form>
+              {% else %}<span class="vacio">tú</span>{% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

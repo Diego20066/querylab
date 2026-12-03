@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, estado %}
+{% block titulo %}Revisión: {{ test.nombre }}{% endblock %}
+{% block contenido %}
+{% set nota_final = nota10(i.puntaje, i.maximo) %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('ejercicios') }}">Simulador de ejercicios</a><span class="sep" aria-hidden="true">/</span><span>Revisión</span>
+  </nav>
+  <h1>{{ test.nombre }} · {{ test.titulo }}</h1>
+  {% if alumno %}<p class="lead">Intento de {{ alumno.nombre }} ({{ alumno.username }}), {{ i.creado|fecha }}.</p>{% endif %}
+
+  <div class="caja caja-nota {{ 'alta' if nota_final >= 7 else ('media' if nota_final >= 5 else 'baja') }}">
+    <div class="cabecera"><h2>Nota</h2></div>
+    <div class="cuerpo">
+      <div class="nota-final">
+        <p class="valor">{{ nota_final|nota }}<small> / 10</small></p>
+        <div class="detalles">
+          <span>{{ criterios|selectattr('estado', 'equalto', 'correcta')|list|length }} de {{ criterios|length }} criterios completos</span>
+          {% if esquema %}<span>Base de datos: {{ esquema.nombre }}</span>{% endif %}
+          {% if i.segundos %}<span>Tiempo: {{ i.segundos|duracion }} (min:seg)</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="caja">
+    <div class="cabecera"><h2>Revisión por criterio</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla resultados">
+        <thead>
+          <tr>
+            <th scope="col">criterio</th>
+            <th scope="col">estado</th>
+            <th scope="col">observación</th>
+            <th scope="col" class="num">puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in criterios %}
+          <tr class="r-{{ c.estado }}">
+            <td>{{ c.criterio }}</td>
+            <td>{{ estado(c.estado) }}</td>
+            <td>{{ c.comentario|inline }}</td>
+            <td class="num">{{ c.ganados|nota }} / {{ c.puntos|nota }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  {% if enunciado %}
+  <details class="caja plegable">
+    <summary class="cabecera"><h2>Enunciado</h2></summary>
+    <div class="cuerpo lectura">{{ enunciado|rich }}</div>
+  </details>
+  {% endif %}
+
+  <section class="caja">
+    <div class="cabecera"><h2>Tu código</h2></div>
+    <div class="cuerpo"><pre class="codigo" data-lang="sql"><code>{{ i.codigo }}</code></pre></div>
+  </section>
+
+  {% if solucion %}
+  <details class="caja plegable">
+    <summary class="cabecera"><h2>Ver una solución modelo</h2></summary>
+    <div class="cuerpo">
+      <p class="ayuda">Es una forma de resolverlo; hay otras igual de válidas.</p>
+      <pre class="codigo" data-lang="sql"><code>{{ solucion }}</code></pre>
+    </div>
+  </details>
+  {% endif %}
+
+  <div class="acciones">
+    {% if v %}<a class="btn" href="{{ url_for('ejercicio', numero=i.test, clave=v.clave) }}">Intentar el mismo ejercicio</a>{% endif %}
+    <form class="en-linea" method="post" action="{{ url_for('ejercicio_nuevo', numero=i.test) }}">
+      {{ csrf() }}<button class="btn btn-sec" type="submit">Otra variante del test {{ i.test }}</button>
+    </form>
+    <a class="btn btn-sec" href="{{ url_for('ejercicios') }}">Volver a los tests</a>
+  </div>
+</div>
+{% endblock %}

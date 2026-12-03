@@ -1,0 +1,79 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro icono(nombre) -%}
+<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if nombre == 'carpeta' %}<path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z"/>
+{%- elif nombre == 'doc' %}<path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/>
+{%- elif nombre == 'video' %}<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6.5 6l3.5 2-3.5 2z"/>
+{%- elif nombre == 'codigo' %}<path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4"/>
+{%- elif nombre == 'simulador' %}<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>
+{%- elif nombre == 'banco' %}<ellipse cx="8" cy="3.5" rx="5.5" ry="2"/><path d="M2.5 3.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9"/><path d="M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/>
+{%- elif nombre == 'examen' %}<path d="M4 1.5h8v13H4z"/><path d="M6.5 5h3M6.5 8h3M6.5 11h2"/>
+{%- elif nombre == 'notas' %}<path d="M2.5 13.5v-6M6.5 13.5v-10M10.5 13.5v-7M14 13.5H1.5"/>
+{%- elif nombre == 'panel' %}<rect x="1.5" y="1.5" width="5" height="6" rx="1"/><rect x="9.5" y="1.5" width="5" height="3.5" rx="1"/><rect x="9.5" y="8" width="5" height="6.5" rx="1"/><rect x="1.5" y="10.5" width="5" height="4" rx="1"/>
+{%- elif nombre == 'personas' %}<circle cx="6" cy="5" r="2.5"/><path d="M1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/><path d="M10.5 3a2.5 2.5 0 0 1 0 4.5M12 9.8c1.5.5 2.5 1.7 2.5 3.7"/>
+{%- elif nombre == 'salir' %}<path d="M6 2.5H3v11h3"/><path d="M10 5l3 3-3 3M13 8H6"/>
+{%- elif nombre == 'menu' %}<path d="M2 4h12M2 8h12M2 12h12"/>
+{%- elif nombre == 'casa' %}<path d="M2 7l6-5 6 5v7h-4.5v-4h-3v4H2z"/>
+{%- elif nombre == 'ok' %}<path d="M3 8.5l3.2 3L13 4.5"/>
+{%- elif nombre == 'x' %}<path d="M4 4l8 8M12 4l-8 8"/>
+{%- elif nombre == 'medio' %}<path d="M3.5 8h9"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro estado(e) -%}
+{%- if e == 'correcta' %}<span class="estado ok">{{ icono('ok') }} Correcta</span>
+{%- elif e == 'parcial' %}<span class="estado medio">{{ icono('medio') }} Parcial</span>
+{%- else %}<span class="estado mal">{{ icono('x') }} Incorrecta</span>{% endif -%}
+{%- endmacro %}
+
+{# Celda de nota sobre 10 con su color #}
+{% macro nota_color(valor) -%}
+{%- if valor is none %}<span class="vacio">—</span>
+{%- else %}<b class="estado {{ 'ok' if valor >= 7 else ('medio' if valor >= 5 else 'mal') }}">{{ valor|nota }}</b>{% endif -%}
+{%- endmacro %}
+
+{# Campos de una pregunta dentro de una actividad o de un test #}
+{% macro campos_pregunta(p, indice) %}
+{% set campo = 'q' ~ p.id %}
+<fieldset class="pregunta" data-pregunta>
+  <legend class="sr">Pregunta {{ indice }}</legend>
+  <div class="caja caja-pregunta">
+    <div class="cabecera">
+      <span class="n">Pregunta {{ indice }}</span>
+      <span class="etiqueta">{{ {'opcion': 'opción múltiple', 'vf': 'verdadero o falso', 'completar': 'completar', 'ordenar': 'ordenar'}[p.tipo] }}</span>
+      <span class="pts">{{ p.puntos|nota }} {{ 'punto' if p.puntos == 1 else 'puntos' }}</span>
+    </div>
+    <div class="cuerpo">
+      {% if p.contexto %}<div class="contexto lectura">{{ p.contexto|rich }}</div>{% endif %}
+      <p class="enunciado">{{ p.enunciado|inline }}</p>
+      {% if p.tipo == 'opcion' %}
+        {% for o in p.mostrar %}
+        <label class="opcion"><input type="radio" name="{{ campo }}" value="{{ loop.index0 }}"><span>{{ o }}</span></label>
+        {% endfor %}
+      {% elif p.tipo == 'vf' %}
+        <label class="opcion"><input type="radio" name="{{ campo }}" value="verdadero"><span>Verdadero</span></label>
+        <label class="opcion"><input type="radio" name="{{ campo }}" value="falso"><span>Falso</span></label>
+      {% elif p.tipo == 'completar' %}
+        <label class="sr" for="{{ campo }}">Tu respuesta a la pregunta {{ indice }}</label>
+        <input class="corta" type="text" id="{{ campo }}" name="{{ campo }}" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">
+      {% else %}
+        <p class="ayuda">Escribe la posición correcta de cada elemento, donde 1 es el primero. No repitas posiciones.</p>
+        <ul class="ordenar">
+          {% for item in p.mostrar %}
+          <li>
+            <label for="{{ campo }}_{{ loop.index0 }}" class="sr">Posición de: {{ item }}</label>
+            <select id="{{ campo }}_{{ loop.index0 }}" name="{{ campo }}_{{ loop.index0 }}">
+              <option value="">–</option>
+              {% for n in range(1, p.mostrar|length + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+            </select>
+            <span>{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</fieldset>
+{% endmacro %}

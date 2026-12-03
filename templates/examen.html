@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, nota_color %}
+{% block titulo %}Simulador del examen{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Simulador del examen</h1>
+  <p class="lead">Practica con las preguntas del examen de la materia: {{ completo.por_intento }} preguntas distintas en cada intento.</p>
+
+  {% if abierta %}
+  <div class="caja" data-unidad="3">
+    <div class="cabecera"><h2>Tienes un test sin terminar</h2></div>
+    <div class="cuerpo">
+      <p>Empezaste «{{ abierta.etiqueta }}» el {{ abierta.creado|fecha }} y todavía no lo calificaste.</p>
+      <div class="acciones pegada">
+        <a class="btn" href="{{ url_for('simulador_test', sesion_id=abierta.id) }}">Continuar ese test</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if completo.n %}
+  <section class="caja" data-unidad="2">
+    <div class="cabecera">
+      <h2>Cuestionario</h2>
+      <span class="etiqueta derecha">{{ completo.por_intento }} preguntas por intento</span>
+    </div>
+    <div class="cuerpo">
+      <p>Cada intento trae {{ completo.por_intento }} preguntas elegidas al azar entre las {{ completo.n }} del examen (con sus diagramas y códigos), distintas a las de tu intento anterior. Se califica al final y verás la explicación de cada respuesta.</p>
+      {% if completo.mejor %}<p class="ayuda">Tu mejor nota: <b>{{ completo.mejor.mejor|nota }} de 10</b> · {{ completo.mejor.veces }} {{ 'intento' if completo.mejor.veces == 1 else 'intentos' }}.</p>{% endif %}
+      <form method="post" action="{{ url_for('simulador_iniciar') }}" class="acciones pegada">
+        {{ csrf() }}
+        <input type="hidden" name="origen" value="examen">
+        <input type="hidden" name="completo" value="1">
+        <button class="btn" type="submit">Empezar el cuestionario</button>
+      </form>
+    </div>
+  </section>
+  {% else %}
+  <p class="vacio">Todavía no hay preguntas del examen cargadas.{% if es_staff %} Agrégalas desde el <a href="{{ url_for('examen_banco') }}">banco del examen</a>.{% endif %}</p>
+  {% endif %}
+
+  {% if recientes %}
+  <article class="caja">
+    <div class="cabecera"><h2>Tus últimos intentos</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col" class="num">tiempo</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in recientes %}
+          <tr>
+            <td>{{ i.etiqueta }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td class="num">{{ i.segundos|duracion }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('simulador_resultado', intento_id=i.id) }}">Ver respuestas</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% endif %}
+</div>
+{% endblock %}

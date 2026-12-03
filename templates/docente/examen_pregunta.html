@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Editar pregunta del examen{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('examen_banco') }}">Banco del examen</a><span class="sep" aria-hidden="true">/</span>
+    <span>Pregunta {{ p.numero }}</span>
+  </nav>
+  <h1>Pregunta {{ p.numero }} del examen</h1>
+
+  <form method="post" class="formulario ancho" id="form-preguntas" data-una>
+    {{ csrf() }}
+    <input type="hidden" name="payload" value="">
+    <div id="editor" aria-live="polite"></div>
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar cambios</button>
+      <a class="btn btn-sec" href="{{ url_for('examen_banco') }}">Cancelar</a>
+    </div>
+  </form>
+  <script type="application/json" id="inicial">{{ inicial|tojson }}</script>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Videos de clase{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span class="sep" aria-hidden="true">/</span><span>Videos de clase</span>
+  </nav>
+  <h1>Videos de clase</h1>
+  <p class="lead">Las clases grabadas, agrupadas por unidad y enlazadas con el tema que explican.</p>
+
+  {% if total and user.rol == 'alumno' %}
+  <div class="progreso-fila videos-progreso">
+    <progress class="progreso" max="{{ total }}" value="{{ n_vistos }}" aria-label="Videos vistos"></progress>
+    <span class="texto">{{ n_vistos }}/{{ total }} vistos</span>
+  </div>
+  {% endif %}
+
+  {% for numero, titulo, lista in grupos %}
+  <article class="caja"{% if numero %} data-unidad="{{ (numero - 1) % 4 + 1 }}"{% endif %}>
+    <div class="cabecera">
+      <h2>{% if numero %}Unidad {{ numero }} · {% endif %}{{ titulo }}</h2>
+      <span class="etiqueta derecha">{{ lista|length }} {{ 'video' if lista|length == 1 else 'videos' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">clase</th>
+            <th scope="col">temas</th>
+            <th scope="col" class="num">tamaño</th>
+            {% if user.rol == 'alumno' %}<th scope="col">estado</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in lista %}
+          <tr>
+            <td><a class="fila-enlace" href="{{ url_for('video', slug=v.slug) }}">{{ v.titulo }}</a></td>
+            <td>
+              {% for t in v.temas %}<a href="{{ url_for('tema', tema_id=t.id) }}">{{ t.titulo }}</a>{% if not loop.last %}<br>{% endif %}
+              {% else %}<span class="vacio">—</span>{% endfor %}
+            </td>
+            <td class="num">{{ '%.0f'|format(v.mb) }} MB</td>
+            {% if user.rol == 'alumno' %}
+            <td>{% if v.slug in vistos %}<span class="estado ok">{{ icono('ok') }} Visto</span>{% else %}<span class="vacio">Pendiente</span>{% endif %}</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% else %}
+  <article class="caja">
+    <div class="cuerpo">
+      <p class="vacio">Todavía no hay videos de clase.</p>
+      {% if es_staff %}<p class="ayuda">Copia los archivos .mp4 en la carpeta <code>videos/</code> de la aplicación. Pon en el nombre el número de la semana («clase 8.mp4», «clase semana 9 y 10.mp4») y el video se enlaza solo con el tema de esa presentación.</p>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+
+  {% if total and es_staff %}
+  <p class="ayuda">Para agregar más videos, copia los archivos en la carpeta <code>videos/</code> con el número de la semana en el nombre («clase 8.mp4»). Se enlazan solos con el tema de la presentación de esa semana (S8).</p>
+  {% endif %}
+</div>
+{% endblock %}

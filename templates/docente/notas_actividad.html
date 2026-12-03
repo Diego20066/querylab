@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nota_color %}
+{% block titulo %}Notas: {{ a.titulo }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('notas') }}">Notas de alumnos</a><span class="sep" aria-hidden="true">/</span><span>{{ a.titulo }}</span>
+  </nav>
+  <h1>{{ a.titulo }}</h1>
+  <p class="lead">Tema: {{ a.t_titulo }}</p>
+
+  <article class="caja">
+    <div class="cabecera">
+      <h2>Resultados</h2>
+      <span class="etiqueta derecha">{{ filas|length }} {{ 'alumno' if filas|length == 1 else 'alumnos' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">alumno</th>
+            <th scope="col">usuario</th>
+            <th scope="col" class="num">mejor_nota</th>
+            <th scope="col" class="num">intentos</th>
+            <th scope="col">ultimo_intento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in filas %}
+          <tr>
+            <td><a class="fila-enlace" href="{{ url_for('notas_alumno', user_id=f.id) }}">{{ f.nombre }}</a></td>
+            <td class="dato">{{ f.username }}</td>
+            <td class="num">{{ nota_color(f.mejor) }}</td>
+            <td class="num">{{ f.intentos }}</td>
+            <td>{{ f.ultimo|fecha }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">Ningún alumno ha resuelto esta actividad todavía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

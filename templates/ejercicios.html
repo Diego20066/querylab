@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, nota_color %}
+{% block titulo %}Simulador de ejercicios{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Simulador de ejercicios</h1>
+  <p class="lead">Los cuatro tests prácticos del parcial y los dos componentes prácticos (Componente 1 y Componente 2). Cada uno es un solo ejercicio de código T-SQL sobre un diagrama, y cada vez que entras te toca una variante distinta (zapatería, florería o farmacia). Al enviarlo se califica sobre 10, con la explicación de cada criterio y una solución modelo.</p>
+
+  <section class="caja" data-unidad="2">
+    <div class="cabecera"><h2>Tests</h2></div>
+    <div class="cuerpo">
+      <div class="tests">
+        {% for t in tests %}
+        <form method="post" action="{{ url_for('ejercicio_nuevo', numero=t.numero) }}">
+          {{ csrf() }}
+          <button class="test-boton" type="submit">
+            <span class="nombre">{{ t.nombre }}</span>
+            <span class="meta">{{ t.titulo }}</span>
+            {% if t.mejor %}
+            <span class="meta hecho">mejor nota {{ t.mejor.mejor|nota }} de 10 · {{ t.mejor.veces }} {{ 'intento' if t.mejor.veces == 1 else 'intentos' }}</span>
+            {% else %}
+            <span class="meta">{{ t.n_variantes }} variantes · sin intentar</span>
+            {% endif %}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="ayuda">La calificación es automática: revisa que tu código tenga lo que pide el enunciado (las sentencias, las tablas y columnas del diagrama, el orden correcto…). No ejecuta el código, así que pruébalo también en SQL Server.</p>
+    </div>
+  </section>
+
+  {% if recientes %}
+  <article class="caja">
+    <div class="cabecera"><h2>Tus últimos ejercicios</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col" class="num">tiempo</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in recientes %}
+          <tr>
+            <td>{{ ejercicios_nombres.get(i.test, 'Test ' ~ i.test) }} · {{ ejercicios_titulos.get(i.test, '') }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td class="num">{{ i.segundos|duracion }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('ejercicio_resultado', intento_id=i.id) }}">Ver revisión</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, icono, nota_color %}
+{% block titulo %}Simulador{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+  <h1>Simulador de tests</h1>
+  <p class="lead">Cada test son {{ por_test }} preguntas variadas de la unidad: opción múltiple, verdadero o falso, completar y ordenar. Los tests numerados no repiten preguntas entre sí, y el aleatorio arma uno distinto cada vez.</p>
+
+  {% if abierta %}
+  <div class="caja" data-unidad="3">
+    <div class="cabecera"><h2>Tienes un test sin terminar</h2></div>
+    <div class="cuerpo">
+      <p>Empezaste «{{ abierta.etiqueta }}» el {{ abierta.creado|fecha }} y todavía no lo calificaste.</p>
+      <div class="acciones pegada">
+        <a class="btn" href="{{ url_for('simulador_test', sesion_id=abierta.id) }}">Continuar ese test</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% for b in bloques %}
+  <section class="caja" data-unidad="{{ (b.unidad.numero - 1) % 4 + 1 }}">
+    <div class="cabecera">
+      <h2>Unidad {{ b.unidad.numero }}: {{ b.unidad.titulo }}</h2>
+      <span class="etiqueta derecha">{{ b.unidad.n_banco }} preguntas en el banco</span>
+    </div>
+    <div class="cuerpo">
+      {% if b.tests %}
+      <div class="tests">
+        {% for t in b.tests %}
+        <form method="post" action="{{ url_for('simulador_iniciar') }}">
+          {{ csrf() }}
+          <input type="hidden" name="unidad_id" value="{{ b.unidad.id }}">
+          <input type="hidden" name="numero" value="{{ t.numero }}">
+          <button class="test-boton" type="submit">
+            <span class="nombre">Test {{ t.numero }}</span>
+            {% if t.mejor %}
+            <span class="meta hecho">mejor nota {{ t.mejor.mejor|nota }} de 10</span>
+            <span class="meta">{{ t.mejor.veces }} {{ 'intento' if t.mejor.veces == 1 else 'intentos' }}</span>
+            {% else %}
+            <span class="meta">{{ por_test }} preguntas</span>
+            <span class="meta">sin intentar</span>
+            {% endif %}
+          </button>
+        </form>
+        {% endfor %}
+        <form method="post" action="{{ url_for('simulador_iniciar') }}">
+          {{ csrf() }}
+          <input type="hidden" name="unidad_id" value="{{ b.unidad.id }}">
+          <button class="test-boton" type="submit">
+            <span class="nombre">Test aleatorio</span>
+            <span class="meta">{{ por_test }} preguntas</span>
+            <span class="meta">distintas cada vez</span>
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <p class="vacio">Esta unidad todavía no tiene preguntas en el banco.{% if es_staff %} Agrégalas desde el <a href="{{ url_for('banco_unidad', unidad_id=b.unidad.id) }}">banco de preguntas</a>.{% endif %}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if total_banco >= por_test %}
+  <section class="caja">
+    <div class="cabecera">
+      <h2>Examen general</h2>
+      <span class="etiqueta derecha">las {{ total_banco }} preguntas del curso</span>
+    </div>
+    <div class="cuerpo">
+      <p>Mezcla las cuatro unidades: {{ por_test }} preguntas tomadas al azar de todo el curso. Sirve para medirte antes del examen teórico.</p>
+      <div class="acciones pegada">
+        <form method="post" action="{{ url_for('simulador_iniciar') }}">
+          {{ csrf() }}<button class="btn" type="submit">Empezar examen general</button>
+        </form>
+        {% if mejor_general %}<span class="medida"><b>{{ mejor_general.mejor|nota }}</b> tu mejor nota en {{ mejor_general.veces }} {{ 'intento' if mejor_general.veces == 1 else 'intentos' }}</span>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if recientes %}
+  <article class="caja">
+    <div class="cabecera"><h2>Tus últimos tests</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">nota</th>
+            <th scope="col" class="num">tiempo</th>
+            <th scope="col">fecha</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in recientes %}
+          <tr>
+            <td>{{ i.etiqueta }}</td>
+            <td class="num">{{ nota_color(nota10(i.puntaje, i.maximo)) }}</td>
+            <td class="num">{{ i.segundos|duracion }}</td>
+            <td>{{ i.creado|fecha }}</td>
+            <td><a href="{{ url_for('simulador_resultado', intento_id=i.id) }}">Ver respuestas</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% endif %}
+</div>
+{% endblock %}

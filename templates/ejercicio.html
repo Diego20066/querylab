@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ test.nombre }} · {{ test.titulo }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('ejercicios') }}">Simulador de ejercicios</a><span class="sep" aria-hidden="true">/</span><span>{{ test.nombre }}</span>
+  </nav>
+  <h1>{{ test.nombre }} · {{ test.titulo }}</h1>
+  <p class="lead">Base de datos: {{ esquema.nombre }}. Tema: {{ test.tema }}.</p>
+
+  <section class="caja" data-unidad="2">
+    <div class="cabecera"><h2>Diagrama</h2><span class="etiqueta derecha">PK = clave primaria · → tabla a la que apunta la clave foránea</span></div>
+    <div class="cuerpo">{% include "_diagrama.html" %}</div>
+  </section>
+
+  <section class="caja" data-unidad="4">
+    <div class="cabecera"><h2>Ejercicio</h2><span class="etiqueta derecha">10 puntos</span></div>
+    <div class="cuerpo lectura">{{ enunciado|rich }}</div>
+  </section>
+
+  <form method="post" class="ejercicio-form">
+    {{ csrf() }}
+    <label for="codigo" class="etiqueta-campo">Tu código T-SQL</label>
+    <textarea id="codigo" name="codigo" class="editor-sql" rows="22" maxlength="20000" spellcheck="false" autocapitalize="off" autocomplete="off" data-editor-sql required>{{ codigo }}</textarea>
+    <p class="ayuda">La tecla Tab inserta sangría. Escribe todo el código como lo harías en SQL Server Management Studio.</p>
+    <div class="acciones pegada">
+      <button class="btn" type="submit">Calificar</button>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('ejercicio_nuevo', numero=numero) }}" class="en-linea">
+    {{ csrf() }}<button class="btn btn-sec" type="submit">Darme otra variante</button>
+  </form>
+</div>
+{% endblock %}

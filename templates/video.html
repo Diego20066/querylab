@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}{{ v.titulo }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('inicio') }}">Inicio</a><span class="sep" aria-hidden="true">/</span>
+    <a href="{{ url_for('videos') }}">Videos de clase</a><span class="sep" aria-hidden="true">/</span>
+    <span>{{ v.titulo }}</span>
+  </nav>
+  <h1>{{ v.titulo }}</h1>
+  {% if v.unidad %}<p class="lead">Unidad {{ v.unidad.u_numero }} · {{ v.unidad.u_titulo }}</p>{% endif %}
+
+  <div class="video-marco">
+    <video controls preload="metadata" playsinline>
+      <source src="{{ url_for('video_archivo', slug=v.slug) }}" type="{{ v.tipo }}">
+      Tu navegador no puede reproducir este video.
+    </video>
+  </div>
+
+  {% if v.temas %}
+  <section class="caja" aria-labelledby="h-temas-video">
+    <div class="cabecera">
+      <h2 id="h-temas-video">Temas que explica esta clase</h2>
+      <span class="etiqueta derecha">presentación {% for s in v.semanas %}S{{ s }}{% if not loop.last %} y {% endif %}{% endfor %}</span>
+    </div>
+    <div class="cuerpo">
+      <ul class="lista-puntos">
+        {% for t in v.temas %}
+        <li><a href="{{ url_for('tema', tema_id=t.id) }}">{{ t.titulo }}</a> — lee el tema y resuelve su actividad después de ver la clase.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+  <nav class="paginacion" aria-label="Video anterior y siguiente">
+    {% if anterior %}<a class="ant" href="{{ url_for('video', slug=anterior.slug) }}"><small>Clase anterior</small><span>{{ anterior.titulo }}</span></a>{% else %}<span></span>{% endif %}
+    {% if siguiente %}<a class="sig" href="{{ url_for('video', slug=siguiente.slug) }}"><small>Clase siguiente</small><span>{{ siguiente.titulo }}</span></a>{% endif %}
+  </nav>
+</div>
+{% endblock %}

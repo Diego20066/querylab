@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nota_color %}
+{% block titulo %}Notas de alumnos{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Notas de alumnos</h1>
+  <p class="lead">Todas las notas van sobre 10. En las actividades se toma el mejor intento de cada alumno; en el simulador se muestra el promedio y la mejor nota.</p>
+  <div class="acciones">
+    <a class="btn btn-sec" href="{{ url_for('notas_csv') }}">Descargar CSV para Excel</a>
+  </div>
+
+  <article class="caja" data-unidad="1">
+    <div class="cabecera">
+      <h2>Por alumno</h2>
+      <span class="etiqueta derecha">{{ filas|length }} {{ 'alumno' if filas|length == 1 else 'alumnos' }}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">alumno</th>
+            <th scope="col">usuario</th>
+            <th scope="col" class="num">actividades</th>
+            <th scope="col" class="num">promedio</th>
+            <th scope="col" class="num">tests</th>
+            <th scope="col" class="num">promedio_tests</th>
+            <th scope="col">ultimo_intento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in filas %}
+          <tr>
+            <td><a class="fila-enlace" href="{{ url_for('notas_alumno', user_id=f.id) }}">{{ f.nombre }}</a></td>
+            <td class="dato">{{ f.username }}</td>
+            <td class="num">{{ f.hechas }} de {{ total_act }}</td>
+            <td class="num">{{ nota_color(f.promedio) }}</td>
+            <td class="num">{{ f.sim_veces }}</td>
+            <td class="num">{{ nota_color(f.sim_promedio) }}</td>
+            <td>{{ f.ultimo|fecha }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="vacio">Todavía no hay alumnos registrados. Pueden crear su cuenta desde la pantalla de acceso, o puedes crearla tú en Usuarios.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="caja" data-unidad="2">
+    <div class="cabecera"><h2>Por test del simulador</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">test</th>
+            <th scope="col" class="num">alumnos</th>
+            <th scope="col" class="num">intentos</th>
+            <th scope="col" class="num">promedio</th>
+            <th scope="col" class="num">tiempo_medio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in por_test %}
+          <tr>
+            <td>{{ t.etiqueta }}</td>
+            <td class="num">{{ t.alumnos }}</td>
+            <td class="num">{{ t.intentos }}</td>
+            <td class="num">{{ nota_color(t.promedio) }}</td>
+            <td class="num">{{ t.tiempo|duracion }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">Todavía nadie ha resuelto un test del simulador.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="caja" data-unidad="3">
+    <div class="cabecera"><h2>Por actividad</h2></div>
+    <div class="tabla-scroll">
+      <table class="rejilla">
+        <thead>
+          <tr>
+            <th scope="col">actividad</th>
+            <th scope="col">tema</th>
+            <th scope="col" class="num">alumnos</th>
+            <th scope="col" class="num">intentos</th>
+            <th scope="col" class="num">promedio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in por_actividad %}
+          <tr>
+            <td><a class="fila-enlace" href="{{ url_for('notas_actividad', actividad_id=a.id) }}">{{ a.titulo }}</a></td>
+            <td>Unidad {{ a.unidad }}: {{ a.tema }}</td>
+            <td class="num">{{ a.alumnos }}</td>
+            <td class="num">{{ a.intentos }}</td>
+            <td class="num">{{ nota_color(a.promedio) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="vacio">Todavía no hay actividades.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

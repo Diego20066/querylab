@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Resultado: {{ titulo }}{% endblock %}
+{% block contenido %}
+{% set nota_final = nota10(puntaje, maximo) %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ volver }}">{{ {'simulador': 'Simulador por unidad', 'examen': 'Simulador del examen'}.get(active_section, 'Volver') }}</a>
+    <span class="sep" aria-hidden="true">/</span><span>Resultado</span>
+  </nav>
+  <h1>{{ titulo }}</h1>
+  {% if vista_previa %}<p class="aviso aviso-ok" role="note">Vista previa: este intento no se guardó como nota.</p>{% endif %}
+  {% if alumno %}<p class="lead">Intento de {{ alumno.nombre }} ({{ alumno.username }}){% if creado %}, {{ creado|fecha }}{% endif %}.</p>{% endif %}
+
+  <div class="caja caja-nota {{ 'alta' if nota_final >= 7 else ('media' if nota_final >= 5 else 'baja') }}">
+    <div class="cabecera"><h2>Tu nota</h2></div>
+    <div class="cuerpo">
+      <div class="nota-final">
+        <p class="valor">{{ nota_final|nota }}<small> / 10</small></p>
+        <div class="detalles">
+          <span>{{ puntaje|nota }} de {{ maximo|nota }} {{ 'punto' if maximo == 1 else 'puntos' }}</span>
+          <span>{{ detalle|selectattr('estado', 'equalto', 'correcta')|list|length }} de {{ detalle|length }} preguntas correctas</span>
+          {% if segundos is defined and segundos %}<span>Tiempo: {{ segundos|duracion }} (min:seg)</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="caja">
+    <div class="cabecera">
+      <h2>Respuesta por respuesta</h2>
+      <span class="etiqueta derecha">{{ detalle|length }} preguntas</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="rejilla resultados">
+        <thead>
+          <tr>
+            <th scope="col" class="num">n</th>
+            <th scope="col">pregunta</th>
+            <th scope="col">tu_respuesta</th>
+            <th scope="col">respuesta_correcta</th>
+            <th scope="col" class="num">puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in detalle %}
+          <tr class="r-{{ d.estado }}">
+            <td class="num">{{ loop.index }}</td>
+            <td>{{ d.enunciado|inline }}</td>
+            <td>{{ estado(d.estado) }}<span class="resp">{{ d.dada }}</span></td>
+            <td><span class="resp">{{ d.correcta }}</span></td>
+            <td class="num">{{ d.ganados|nota }} / {{ d.puntos|nota }}</td>
+          </tr>
+          {% if d.explicacion %}
+          <tr class="explica"><td></td><td colspan="4"><strong>Por qué:</strong> {{ d.explicacion|inline }}</td></tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <div class="acciones">
+    {% if reintentar %}<a class="btn" href="{{ reintentar }}">Intentar de nuevo</a>{% endif %}
+    <a class="btn {{ 'btn-sec' if reintentar else '' }}" href="{{ volver }}">{{ {'simulador': 'Volver al simulador', 'examen': 'Volver al simulador del examen'}.get(active_section, 'Volver al tema') }}</a>
+  </div>
+</div>
+{% endblock %}

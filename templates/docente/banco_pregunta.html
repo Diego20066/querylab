@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Editar pregunta del banco{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('banco') }}">Banco de preguntas</a><span class="sep" aria-hidden="true">/</span>
+    <a href="{{ url_for('banco_unidad', unidad_id=u.id) }}">Unidad {{ u.numero }}</a><span class="sep" aria-hidden="true">/</span>
+    <span>Editar pregunta</span>
+  </nav>
+  <h1>Editar pregunta del banco</h1>
+
+  <form method="post" class="formulario ancho" id="form-preguntas" data-una>
+    {{ csrf() }}
+    <input type="hidden" name="payload" value="">
+    <section class="caja">
+      <div class="cabecera"><h2>Tema al que pertenece</h2></div>
+      <div class="cuerpo">
+        <label for="tema_id">Tema (opcional)</label>
+        <select id="tema_id" name="tema_id">
+          <option value="">Sin tema concreto</option>
+          {% for t in temas %}<option value="{{ t.id }}"{% if t.id == p.tema_id %} selected{% endif %}>{{ t.orden }}. {{ t.titulo }}</option>{% endfor %}
+        </select>
+      </div>
+    </section>
+
+    <div id="editor" aria-live="polite"></div>
+
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar cambios</button>
+      <a class="btn btn-sec" href="{{ url_for('banco_unidad', unidad_id=u.id) }}">Cancelar</a>
+    </div>
+  </form>
+  <script type="application/json" id="inicial">{{ inicial|tojson }}</script>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Banco de preguntas{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Banco de preguntas</h1>
+  <p class="lead">De aquí salen los tests del simulador. Con cada {{ por_test }} preguntas de una unidad se arma un test más, y los tests numerados no repiten preguntas entre sí.</p>
+
+  <div class="rejilla-cajas">
+    {% for u in unidades %}
+    <article class="caja" data-unidad="{{ (u.numero - 1) % 4 + 1 }}">
+      <div class="cabecera">
+        <h2>Unidad {{ u.numero }}</h2>
+        <span class="etiqueta derecha">{{ u.n_tests }} {{ 'test' if u.n_tests == 1 else 'tests' }}</span>
+      </div>
+      <div class="cuerpo">
+        <h3>{{ u.titulo }}</h3>
+        <div class="medidas">
+          <span class="medida"><b>{{ u.n_banco }}</b> preguntas</span>
+          <span class="medida"><b>{{ u.n_opcion }}</b> opción múltiple</span>
+          <span class="medida"><b>{{ u.n_vf }}</b> verdadero o falso</span>
+          <span class="medida"><b>{{ u.n_completar }}</b> completar</span>
+          <span class="medida"><b>{{ u.n_ordenar }}</b> ordenar</span>
+        </div>
+      </div>
+      <div class="pie">
+        <a class="btn btn-sec btn-mini" href="{{ url_for('banco_unidad', unidad_id=u.id) }}">Ver y agregar preguntas</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <h2>Banco del examen</h2>
+  <article class="caja" data-unidad="4">
+    <div class="cabecera">
+      <h2>Preguntas del examen de la materia</h2>
+      <span class="etiqueta derecha">{{ n_tests_examen }} {{ 'test' if n_tests_examen == 1 else 'tests' }}</span>
+    </div>
+    <div class="cuerpo">
+      <p>Son las preguntas del examen, con sus diagramas y códigos. Alimentan el apartado «Simulador del examen», aparte de los tests por unidad.</p>
+      <div class="medidas"><span class="medida"><b>{{ total_examen }}</b> preguntas</span></div>
+    </div>
+    <div class="pie">
+      <a class="btn btn-sec btn-mini" href="{{ url_for('examen_banco') }}">Ver y agregar preguntas</a>
+    </div>
+  </article>
+</div>
+{% endblock %}

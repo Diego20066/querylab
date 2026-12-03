@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar tema' if t else 'Nuevo tema' }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>{{ 'Editar tema' if t else 'Nuevo tema' }}</h1>
+  <form method="post" class="formulario ancho">
+    {{ csrf() }}
+    <section class="caja">
+      <div class="cabecera"><h2>Dónde va el tema</h2></div>
+      <div class="cuerpo">
+        <div class="fila-campos">
+          <div>
+            <label for="unidad_id">Unidad</label>
+            <select id="unidad_id" name="unidad_id" required>
+              {% for un in unidades %}<option value="{{ un.id }}"{% if un.id == datos.unidad_id %} selected{% endif %}>Unidad {{ un.numero }}: {{ un.titulo }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="corto">
+            <label for="orden">Orden</label>
+            <input id="orden" name="orden" type="number" min="1" max="999" value="{{ datos.orden }}" required>
+          </div>
+        </div>
+        <label for="titulo">Título del tema</label>
+        <input id="titulo" name="titulo" type="text" maxlength="150" value="{{ datos.titulo }}" required>
+        <label for="objetivo">Objetivo del aprendizaje</label>
+        <textarea id="objetivo" name="objetivo" rows="3" maxlength="1000">{{ datos.objetivo }}</textarea>
+      </div>
+    </section>
+
+    <section class="caja">
+      <div class="cabecera"><h2>Contenido</h2></div>
+      <div class="cuerpo">
+        <label class="sr" for="contenido">Contenido del tema</label>
+        <textarea id="contenido" name="contenido" class="editor-texto" rows="22" spellcheck="true" aria-describedby="ayuda-formato">{{ datos.contenido }}</textarea>
+        <details class="ayuda-formato" id="ayuda-formato">
+          <summary>Cómo dar formato al contenido</summary>
+          <table>
+            <thead><tr><th scope="col">Escribe</th><th scope="col">Resultado</th></tr></thead>
+            <tbody>
+              <tr><td><code>## Título de sección</code></td><td>Título de sección (<code>### </code> para subtítulo)</td></tr>
+              <tr><td><code>**texto**</code></td><td>Negrita</td></tr>
+              <tr><td><code>`SELECT`</code> entre comillas invertidas</td><td>Código dentro de una frase</td></tr>
+              <tr><td><code>- elemento</code></td><td>Lista con viñetas (<code>1. elemento</code> para numerada)</td></tr>
+              <tr><td><code>&gt; texto</code></td><td>Nota destacada</td></tr>
+              <tr><td><code>| a | b |</code> y debajo <code>|---|---|</code></td><td>Tabla; la segunda línea marca el encabezado</td></tr>
+              <tr><td>Tres comillas invertidas, <code>sql</code>, el código y tres comillas invertidas</td><td>Bloque de código con colores y números de línea</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+
+    <section class="caja">
+      <div class="cabecera"><h2>Preguntas de repaso</h2></div>
+      <div class="cuerpo">
+        <label class="sr" for="repasos">Preguntas de repaso</label>
+        <textarea id="repasos" name="repasos" rows="6" aria-describedby="ayuda-repasos">{{ datos.repasos }}</textarea>
+        <p class="ayuda" id="ayuda-repasos">Una por línea, con la pregunta y la respuesta separadas por <code>||</code>. Por ejemplo:
+          <code>¿Qué hace DISTINCT? || Elimina los valores duplicados.</code></p>
+      </div>
+    </section>
+
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar tema</button>
+      <a class="btn btn-sec" href="{{ url_for('tema', tema_id=t.id) if t else url_for('inicio') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
